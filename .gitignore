@@ -1,0 +1,39 @@
+# Build outputs
+**/bin/
+**/obj/
+**/dist/
+**/out-tsc/
+**/.angular/cache/
+**/wwwroot/
+
+# Dependencies
+**/node_modules/
+
+# Secrets / local env (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Local dev artifacts
+.vs/
+.freebuff/
+.cloud-attachments/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs / temp
+*.log
+/tmp/
+__screenshots__/
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database files
+*.mdf
+*.ldf
+*.ndf

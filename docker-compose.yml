@@ -1,0 +1,46 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD}"
+      MSSQL_PID: "Express"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=Choi_AI_Operations;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Jwt__Key: "${JWT_KEY:?set JWT_KEY (32+ chars)}"
+      CHOI_BOOTSTRAP_USER: "${CHOI_BOOTSTRAP_USER:-owner}"
+      CHOI_BOOTSTRAP_PASSWORD: "${CHOI_BOOTSTRAP_PASSWORD:?set CHOI_BOOTSTRAP_PASSWORD}"
+      Bootstrap__OwnerDisplayName: "${OWNER_DISPLAY_NAME:-Local owner}"
+      Bootstrap__AllowDevDefault: "false"
+      CHOI_BOOTSTRAP_CLIENT_USER: "${CHOI_BOOTSTRAP_CLIENT_USER:-client}"
+      CHOI_BOOTSTRAP_CLIENT_PASSWORD: "${CHOI_BOOTSTRAP_CLIENT_PASSWORD:-}"
+      Ai__Qwen__Enabled: "${QWEN_ENABLED:-true}"
+      Ai__Qwen__BaseUrl: "${QWEN_BASE_URL:-}"
+      Ai__Qwen__Model: "${QWEN_MODEL:-qwen3:4b}"
+      Ai__Qwen__ApiKey: "${QWEN_API_KEY:-}"
+      Voice__Stt__BaseUrl: "${STT_BASE_URL:-}"
+      Voice__Stt__ApiKey: "${STT_API_KEY:-}"
+      Voice__Tts__BaseUrl: "${TTS_BASE_URL:-}"
+      Voice__Tts__ApiKey: "${TTS_API_KEY:-}"
+    ports:
+      - "8080:8080"
+
+volumes:
+  mssql-data:

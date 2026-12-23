@@ -1,0 +1,141 @@
+using System.Text;
+using System.Text.Json;
+using ChoiApp.Server.Data;
+using ChoiApp.Server.Models;
+using ChoiApp.Server.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var conn = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("ConnectionStrings:Default is not set.");
+builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn));
+
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+if (string.IsNullOrWhiteSpace(jwt.Key))
+{
+    if (builder.Environment.IsDevelopment())
+        jwt.Key = "dev-only-choi-jwt-signing-key-change-me-please-0123456789";
+    else
+        throw new InvalidOperationException("Jwt:Key is not set. Set the JWT key (at least 32 characters) in the environment.");
+}
+if (jwt.Key.Length < 32) throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
+
+builder.Services.AddSingleton(jwt);
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Ai:Qwen").Get<QwenOptions>() ?? new QwenOptions());
+builder.Services.AddSingleton(builder.Configuration.GetSection("Voice").Get<VoiceOptions>() ?? new VoiceOptions());
+builder.Services.AddSingleton(builder.Configuration.GetSection("OAuth").Get<OAuthOptions>() ?? new OAuthOptions());
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("oauth", c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddScoped<OAuthService>();
+var bootOpts = builder.Configuration.GetSection("Bootstrap").Get<BootstrapOptions>() ?? new BootstrapOptions();
+if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_USER"))) bootOpts.OwnerUsername = Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_USER")!;
+if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_PASSWORD"))) bootOpts.OwnerPassword = Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_PASSWORD")!;
+if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_CLIENT_USER"))) bootOpts.ClientUsername = Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_CLIENT_USER")!;
+if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_CLIENT_PASSWORD"))) bootOpts.ClientPassword = Environment.GetEnvironmentVariable("CHOI_BOOTSTRAP_CLIENT_PASSWORD")!;
+builder.Services.AddSingleton(bootOpts);
+builder.Services.AddHttpClient("qwen");
+builder.Services.AddHttpClient("voice");
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<QwenClient>();
+builder.Services.AddScoped<VoiceService>();
+builder.Services.AddScoped<WorkflowEngine>();
+builder.Services.AddScoped<AssistantService>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = jwt.Issuer,
+        ValidateAudience = true, ValidAudience = jwt.Audience,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    o.SerializerOptions.DictionaryKeyPolicy = null;
+});
+
+var app = builder.Build();
+
+// Error middleware: map known errors, log unexpected errors to ErrorLogs.
+app.Use(async (ctx, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (WorkflowException ex)
+    {
+        ctx.Response.StatusCode = ex.StatusCode;
+        await ctx.Response.WriteAsJsonAsync(new { error = ex.Message });
+    }
+    catch (QwenUnavailableException ex)
+    {
+        ctx.Response.StatusCode = 503;
+        await ctx.Response.WriteAsJsonAsync(new { error = ex.Message, code = "QWEN_UNAVAILABLE" });
+    }
+    catch (VoiceNotConfiguredException ex)
+    {
+        ctx.Response.StatusCode = 503;
+        await ctx.Response.WriteAsJsonAsync(new { error = ex.Message, code = "VOICE_NOT_CONFIGURED" });
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Unhandled error on {Path}", ctx.Request.Path);
+        try
+        {
+            using var scope = ctx.RequestServices.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.ErrorLogs.Add(new ErrorLog
+            {
+                UserId = ctx.User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value is string s && Guid.TryParse(s, out var uid) ? uid : null,
+                Source = "Server",
+                Message = ex.Message,
+                StackTrace = ex.ToString(),
+                Path = ctx.Request.Path,
+                CreatedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
+        catch { }
+        if (!ctx.Response.HasStarted)
+        {
+            ctx.Response.StatusCode = 500;
+            await ctx.Response.WriteAsJsonAsync(new { error = "An unexpected server error occurred. The error was logged." });
+        }
+    }
+});
+
+// Migrate and seed on startup.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var boot = scope.ServiceProvider.GetRequiredService<BootstrapOptions>();
+    var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db, boot, app.Configuration, log);
+}
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+public partial class Program { }

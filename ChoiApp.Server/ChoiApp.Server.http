@@ -1,0 +1,6 @@
+@ChoiApp.Server_HostAddress = http://localhost:5268
+
+GET {{ChoiApp.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

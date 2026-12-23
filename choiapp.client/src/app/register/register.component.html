@@ -1,0 +1,107 @@
+<div id="view-register">
+  <div class="login-bg" aria-hidden="true"></div>
+
+  <header class="login-top">
+    <div class="login-brand">
+      <img class="login-brand-bot" src="/earth/choi-robot.png" alt="Choi AI robot mascot" width="720" height="920">
+      <span class="login-brand-sep" aria-hidden="true"></span>
+      <div class="login-brand-txt">
+        <strong>Choi</strong>
+        <span>AI Business Operations</span>
+      </div>
+    </div>
+    <button class="login-back" type="button" (click)="back.emit()" aria-label="Back to sign in">
+      <svg class="i sm" aria-hidden="true"><use href="#i-arrow"/></svg>
+      <span>Back to sign in</span>
+    </button>
+  </header>
+
+  <main class="reg-wrap">
+    <form class="glass-panel reg-panel" (submit)="submit($event)" novalidate>
+      <h2>Create Account</h2>
+      <p class="sub">New to Choi? Enter your details to create your account.</p>
+
+      <div class="reg-grid">
+        <label class="lg-field plain">
+          <input name="fullName" autocomplete="name" placeholder="Full name" aria-label="Full name"
+                 required [value]="fullName()" (input)="set('fullName', $event)">
+        </label>
+        <label class="lg-field plain">
+          <input name="companyName" autocomplete="organization" placeholder="Company name" aria-label="Company name"
+                 required [value]="companyName()" (input)="set('companyName', $event)">
+        </label>
+      </div>
+
+      <label class="lg-field plain">
+        <input name="email" type="email" autocomplete="email" placeholder="Work email" aria-label="Work email"
+               required [value]="email()" (input)="set('email', $event)">
+      </label>
+
+      <label class="lg-field">
+        <svg class="i lg-ic" aria-hidden="true"><use href="#i-user"/></svg>
+        <input name="username" autocomplete="username" placeholder="Username" aria-label="Username"
+               required [value]="username()" (input)="set('username', $event)">
+      </label>
+
+      <div class="reg-grid">
+        <label class="lg-field">
+          <svg class="i lg-ic" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input name="new-password" autocomplete="new-password" placeholder="Password" aria-label="Password"
+                 required [type]="showPw() ? 'text' : 'password'" [value]="password()" (input)="set('password', $event)">
+          <button class="lg-eye" type="button" (click)="togglePw()"
+                  [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'"
+                  [attr.aria-pressed]="showPw()">
+            @if (showPw()) {
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+                <circle cx="12" cy="12" r="2.6"/>
+                <path d="M4 4l16 16"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+                <circle cx="12" cy="12" r="2.6"/>
+              </svg>
+            }
+          </button>
+        </label>
+        <label class="lg-field">
+          <svg class="i lg-ic" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input name="confirm-password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password"
+                 required [type]="showConfirm() ? 'text' : 'password'" [value]="confirm()" (input)="set('confirm', $event)">
+          <button class="lg-eye" type="button" (click)="toggleConfirm()"
+                  [attr.aria-label]="showConfirm() ? 'Hide password' : 'Show password'"
+                  [attr.aria-pressed]="showConfirm()">
+            @if (showConfirm()) {
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+                <circle cx="12" cy="12" r="2.6"/>
+                <path d="M4 4l16 16"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+                <circle cx="12" cy="12" r="2.6"/>
+              </svg>
+            }
+          </button>
+        </label>
+      </div>
+
+      <p class="reg-hint">Use 10 or more characters for your password.</p>
+
+      <p class="lg-err" role="alert">{{ error() }}</p>
+
+      <button class="lg-btn" type="submit" [disabled]="busy()">
+        <span>{{ busy() ? 'Creating Account…' : 'Create Account' }}</span>
+        <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+
+      <p class="lg-signup">Already have an account?
+        <button class="lg-signup-link" type="button" (click)="back.emit()">Sign In <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </p>
+
+      <p class="lg-foot">Empowering Your Business with AI</p>
+    </form>
+  </main>
+</div>

@@ -1,0 +1,960 @@
+[
+ {
+  "code": "WF-01",
+  "name": "Enquiry Triage & Management",
+  "description": "Process customer enquiries with AI analysis and a clear next step.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "triage_enquiry",
+    "name": "triage enquiry",
+    "kind": "agent",
+    "agentId": "AG-00",
+    "approverRole": null,
+    "task": "triage enquiry",
+    "inputContractJson": "{\"id\":\"triage_enquiry-0.2.0\",\"required\":{\"enquiry\":\"string\"},\"optional\":{\"company\":\"string\",\"target_country\":\"string\",\"source_channel\":\"string\"},\"output_key\":\"intake_ticket\",\"purpose\":\"Summarize the supplied enquiry and route it internally; do not accept the client.\"}",
+    "outputKey": "intake_ticket"
+   },
+   {
+    "order": 2,
+    "key": "qualify_client",
+    "name": "qualify client",
+    "kind": "agent",
+    "agentId": "AG-01",
+    "approverRole": null,
+    "task": "qualify client",
+    "inputContractJson": "{\"id\":\"qualify_client-0.2.0\",\"required\":{\"company\":\"string\",\"product_materials\":\"object\"},\"optional\":{\"certifications\":\"array\",\"pricing\":\"object\",\"capacity\":\"object\",\"target_country\":\"string\",\"qualification_criteria\":\"object\"},\"output_key\":\"qualification_report\",\"purpose\":\"Draft an evidence-based intake assessment and gaps. Do not invent scoring thresholds or decide final Go/No-Go.\"}",
+    "outputKey": "qualification_report"
+   },
+   {
+    "order": 3,
+    "key": "research_market",
+    "name": "research market",
+    "kind": "agent",
+    "agentId": "AG-02",
+    "approverRole": null,
+    "task": "research market",
+    "inputContractJson": "{\"id\":\"research_market-0.2.0\",\"required\":{\"product_materials\":\"object\",\"target_country\":\"string\",\"market_evidence\":\"array\"},\"optional\":{\"company\":\"string\"},\"output_key\":\"market_report\",\"purpose\":\"Summarize supplied market evidence and its dates/limitations. Do not claim live research or regulatory verification.\"}",
+    "outputKey": "market_report"
+   },
+   {
+    "order": 4,
+    "key": "client_go_no_go",
+    "name": "client go no go",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "client go no go",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 5,
+    "key": "draft_service_proposal",
+    "name": "draft service proposal",
+    "kind": "agent",
+    "agentId": "AG-03",
+    "approverRole": null,
+    "task": "draft service proposal",
+    "inputContractJson": "{\"id\":\"draft_service_proposal-0.2.0\",\"required\":{\"company\":\"string\",\"qualification_report\":\"object\",\"market_report\":\"object\",\"fee_policy\":\"object\"},\"optional\":{\"execution_scope\":\"object\"},\"output_key\":\"service_proposal\",\"purpose\":\"Draft service scope and fees from supplied policy only; flag unapproved terms.\"}",
+    "outputKey": "service_proposal"
+   },
+   {
+    "order": 6,
+    "key": "approve_proposal",
+    "name": "approve proposal",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve proposal",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 7,
+    "key": "client_negotiation",
+    "name": "client negotiation",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "client negotiation",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 8,
+    "key": "draft_service_contract",
+    "name": "draft service contract",
+    "kind": "agent",
+    "agentId": "AG-07",
+    "approverRole": null,
+    "task": "draft service contract",
+    "inputContractJson": "{\"id\":\"draft_service_contract-0.2.0\",\"required\":{\"company\":\"string\",\"agreed_terms\":\"object\",\"contract_template\":\"object\"},\"optional\":{\"service_proposal\":\"object\"},\"output_key\":\"service_contract_draft\",\"purpose\":\"Populate a draft using supplied template and negotiated evidence; preserve missing clauses as gaps, never sign.\"}",
+    "outputKey": "service_contract_draft"
+   },
+   {
+    "order": 9,
+    "key": "approve_contract",
+    "name": "approve contract",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 10,
+    "key": "signed_service_contract",
+    "name": "signed service contract",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "signed service contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 11,
+    "key": "register_billing_terms",
+    "name": "register billing terms",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "register billing terms",
+    "inputContractJson": "{\"id\":\"register_billing_terms-0.2.0\",\"required\":{\"signed_service_contract\":\"object\",\"fee_policy\":\"object\"},\"optional\":{\"company\":\"string\"},\"output_key\":\"billing_terms_draft\",\"purpose\":\"Prepare internal billing-register entries from supplied contract evidence and policy; do not issue an invoice.\"}",
+    "outputKey": "billing_terms_draft"
+   }
+  ]
+ },
+ {
+  "code": "WF-02",
+  "name": "Define Agent Requirements",
+  "description": "Set the scope, limits and rules for an AI agent before build.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "define_agent_requirements",
+    "name": "define agent requirements",
+    "kind": "agent",
+    "agentId": "AG-04",
+    "approverRole": null,
+    "task": "define agent requirements",
+    "inputContractJson": "{\"id\":\"define_agent_requirements-0.2.0\",\"required\":{\"project_scope\":\"object\"},\"optional\":{\"target_country\":\"string\",\"industry\":\"string\"},\"output_key\":\"agent_requirements\",\"purpose\":\"Draft country/industry requirements for a human sales representative.\"}",
+    "outputKey": "agent_requirements"
+   },
+   {
+    "order": 2,
+    "key": "prepare_recruitment_material",
+    "name": "prepare recruitment material",
+    "kind": "agent",
+    "agentId": "AG-14",
+    "approverRole": null,
+    "task": "prepare recruitment material",
+    "inputContractJson": "{\"id\":\"prepare_recruitment_material-0.2.0\",\"required\":{\"agent_requirements\":\"object\"},\"optional\":{\"company\":\"string\",\"product_materials\":\"object\",\"target_country\":\"string\"},\"output_key\":\"recruitment_draft\",\"purpose\":\"Prepare recruitment copy for review; do not publish or appoint anyone.\"}",
+    "outputKey": "recruitment_draft"
+   },
+   {
+    "order": 3,
+    "key": "approve_recruitment_material",
+    "name": "approve recruitment material",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve recruitment material",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 4,
+    "key": "candidate_evidence",
+    "name": "candidate evidence",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "candidate evidence",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 5,
+    "key": "first_pass_kyc_review",
+    "name": "first pass kyc review",
+    "kind": "agent",
+    "agentId": "AG-07",
+    "approverRole": null,
+    "task": "first pass kyc review",
+    "inputContractJson": "{\"id\":\"first_pass_kyc_review-0.2.0\",\"required\":{\"candidate_records\":\"object\",\"screening_evidence\":\"array\"},\"optional\":{\"target_country\":\"string\"},\"output_key\":\"kyc_review_draft\",\"purpose\":\"Summarize supplied identity/screening evidence and unresolved checks; never claim live sanctions screening.\"}",
+    "outputKey": "kyc_review_draft"
+   },
+   {
+    "order": 6,
+    "key": "actual_kyc_results",
+    "name": "actual kyc results",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual kyc results",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 7,
+    "key": "approve_appointment_and_pay",
+    "name": "approve appointment and pay",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve appointment and pay",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 8,
+    "key": "draft_agent_agreement_nda",
+    "name": "draft agent agreement nda",
+    "kind": "agent",
+    "agentId": "AG-07",
+    "approverRole": null,
+    "task": "draft agent agreement nda",
+    "inputContractJson": "{\"id\":\"draft_agent_agreement_nda-0.2.0\",\"required\":{\"candidate_records\":\"object\",\"agent_pay_terms\":\"object\",\"contract_template\":\"object\"},\"optional\":{\"kyc_evidence\":\"object\"},\"output_key\":\"agent_contract_draft\",\"purpose\":\"Prepare an agreement/NDA draft from explicit pay terms and template.\"}",
+    "outputKey": "agent_contract_draft"
+   },
+   {
+    "order": 9,
+    "key": "approve_agent_agreement",
+    "name": "approve agent agreement",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve agent agreement",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 10,
+    "key": "signed_agent_agreement",
+    "name": "signed agent agreement",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "signed agent agreement",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 11,
+    "key": "prepare_onboarding",
+    "name": "prepare onboarding",
+    "kind": "agent",
+    "agentId": "AG-04",
+    "approverRole": null,
+    "task": "prepare onboarding",
+    "inputContractJson": "{\"id\":\"prepare_onboarding-0.2.0\",\"required\":{\"agent_agreement\":\"object\",\"agent_requirements\":\"object\"},\"optional\":{\"product_materials\":\"object\"},\"output_key\":\"onboarding_pack\",\"purpose\":\"Prepare an onboarding checklist and reporting rules; do not claim an account was created.\"}",
+    "outputKey": "onboarding_pack"
+   },
+   {
+    "order": 12,
+    "key": "prepare_training_kit",
+    "name": "prepare training kit",
+    "kind": "agent",
+    "agentId": "AG-05",
+    "approverRole": null,
+    "task": "prepare training kit",
+    "inputContractJson": "{\"id\":\"prepare_training_kit-0.2.0\",\"required\":{\"product_materials\":\"object\"},\"optional\":{\"onboarding_pack\":\"object\",\"target_country\":\"string\"},\"output_key\":\"sales_training_kit\",\"purpose\":\"Prepare a product training kit from supplied product facts without new product claims.\"}",
+    "outputKey": "sales_training_kit"
+   },
+   {
+    "order": 13,
+    "key": "actual_onboarding_completed",
+    "name": "actual onboarding completed",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual onboarding completed",
+    "inputContractJson": null,
+    "outputKey": null
+   }
+  ]
+ },
+ {
+  "code": "WF-03",
+  "name": "Localized Sales Kit",
+  "description": "Prepare and localize sales material for a target market.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "localized_sales_kit",
+    "name": "localized sales kit",
+    "kind": "agent",
+    "agentId": "AG-05",
+    "approverRole": null,
+    "task": "localized sales kit",
+    "inputContractJson": "{\"id\":\"localized_sales_kit-0.2.0\",\"required\":{\"product_materials\":\"object\",\"target_country\":\"string\"},\"optional\":{\"brand_guide\":\"object\",\"company\":\"string\"},\"output_key\":\"sales_kit\",\"purpose\":\"Draft localized sales content for client review; no invented certification or price.\"}",
+    "outputKey": "sales_kit"
+   },
+   {
+    "order": 2,
+    "key": "client_confirms_content",
+    "name": "client confirms content",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CLIENT",
+    "task": "client confirms content",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 3,
+    "key": "local_human_buyer_outreach",
+    "name": "local human buyer outreach",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "local human buyer outreach",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 4,
+    "key": "pipeline_update",
+    "name": "pipeline update",
+    "kind": "agent",
+    "agentId": "AG-06",
+    "approverRole": null,
+    "task": "pipeline update",
+    "inputContractJson": "{\"id\":\"pipeline_update-0.2.0\",\"required\":{\"buyer_activity\":\"object\"},\"optional\":{\"company\":\"string\",\"buyer_emails\":\"array\",\"sample_status\":\"object\"},\"output_key\":\"sales_pipeline_update\",\"purpose\":\"Prepare a pipeline update based only on recorded buyer activity; no premature contracting handoff.\"}",
+    "outputKey": "sales_pipeline_update"
+   },
+   {
+    "order": 5,
+    "key": "samples_and_meeting_evidence",
+    "name": "samples and meeting evidence",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "samples and meeting evidence",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 6,
+    "key": "buyer_offer_draft",
+    "name": "buyer offer draft",
+    "kind": "agent",
+    "agentId": "AG-03",
+    "approverRole": null,
+    "task": "buyer offer draft",
+    "inputContractJson": "{\"id\":\"buyer_offer_draft-0.2.0\",\"required\":{\"buyer_request\":\"object\",\"product_pricing\":\"object\",\"commercial_terms\":\"object\"},\"optional\":{\"company\":\"string\",\"meeting_evidence\":\"object\",\"sales_pipeline_update\":\"object\"},\"output_key\":\"buyer_offer\",\"purpose\":\"Draft a buyer offer using supplied price, MOQ and trade terms, pending CEO and client approval.\"}",
+    "outputKey": "buyer_offer"
+   },
+   {
+    "order": 7,
+    "key": "approve_buyer_offer",
+    "name": "approve buyer offer",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve buyer offer",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 8,
+    "key": "client_confirms_offer",
+    "name": "client confirms offer",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CLIENT",
+    "task": "client confirms offer",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 9,
+    "key": "buyer_purchase_order",
+    "name": "buyer purchase order",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "buyer purchase order",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 10,
+    "key": "monthly_client_report",
+    "name": "monthly client report",
+    "kind": "agent",
+    "agentId": "AG-06",
+    "approverRole": null,
+    "task": "monthly client report",
+    "inputContractJson": "{\"id\":\"monthly_client_report-0.2.0\",\"required\":{\"sales_pipeline_update\":\"object\"},\"optional\":{\"purchase_order\":\"object\",\"company\":\"string\",\"reporting_period\":\"string\"},\"output_key\":\"client_sales_report\",\"purpose\":\"Prepare the client report from recorded pipeline activity, explicitly distinguishing orders from leads.\"}",
+    "outputKey": "client_sales_report"
+   },
+   {
+    "order": 11,
+    "key": "approve_client_report",
+    "name": "approve client report",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve client report",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 12,
+    "key": "report_sent_by_human",
+    "name": "report sent by human",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "report sent by human",
+    "inputContractJson": null,
+    "outputKey": null
+   }
+  ]
+ },
+ {
+  "code": "WF-04",
+  "name": "Contract Risk Review",
+  "description": "Review contract terms and flag risks before you sign.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "contract_risk_review",
+    "name": "contract risk review",
+    "kind": "agent",
+    "agentId": "AG-07",
+    "approverRole": null,
+    "task": "contract risk review",
+    "inputContractJson": "{\"id\":\"contract_risk_review-0.2.0\",\"required\":{\"counterparty_contract\":\"object\",\"contract_template\":\"object\"},\"optional\":{\"jurisdiction\":\"string\",\"company\":\"string\"},\"output_key\":\"contract_review\",\"purpose\":\"Draft a clause comparison and legal-review questions; no invented exclusivity fees or legal conclusions.\"}",
+    "outputKey": "contract_review"
+   },
+   {
+    "order": 2,
+    "key": "approve_professional_review_cost",
+    "name": "approve professional review cost",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve professional review cost",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 3,
+    "key": "professional_contract_review",
+    "name": "professional contract review",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "professional contract review",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 4,
+    "key": "approve_trade_contract",
+    "name": "approve trade contract",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve trade contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 5,
+    "key": "signed_trade_contract",
+    "name": "signed trade contract",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "signed trade contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 6,
+    "key": "shipping_document_checklist",
+    "name": "shipping document checklist",
+    "kind": "agent",
+    "agentId": "AG-08",
+    "approverRole": null,
+    "task": "shipping document checklist",
+    "inputContractJson": "{\"id\":\"shipping_document_checklist-0.2.0\",\"required\":{\"purchase_order\":\"object\",\"trade_contract\":\"object\"},\"optional\":{\"shipping_plan\":\"object\",\"target_country\":\"string\"},\"output_key\":\"shipping_checklist\",\"purpose\":\"Prepare a document reconciliation checklist; do not book cargo or certify customs compliance.\"}",
+    "outputKey": "shipping_checklist"
+   },
+   {
+    "order": 7,
+    "key": "actual_booking_and_shipping_docs",
+    "name": "actual booking and shipping docs",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual booking and shipping docs",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 8,
+    "key": "customs_and_arrival_evidence",
+    "name": "customs and arrival evidence",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "customs and arrival evidence",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 9,
+    "key": "bank_payment_notice",
+    "name": "bank payment notice",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "bank payment notice",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 10,
+    "key": "calculate_explicit_fee",
+    "name": "calculate explicit fee",
+    "kind": "fee",
+    "agentId": null,
+    "approverRole": null,
+    "task": "calculate explicit fee",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 11,
+    "key": "success_fee_invoice_draft",
+    "name": "success fee invoice draft",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "success fee invoice draft",
+    "inputContractJson": "{\"id\":\"success_fee_invoice_draft-0.2.0\",\"required\":{\"fee_policy\":\"object\",\"payment_notice\":\"object\"},\"optional\":{\"company\":\"string\",\"invoice_details\":\"object\",\"fee_calculation\":\"object\"},\"output_key\":\"success_fee_invoice\",\"purpose\":\"Draft invoice content from explicit policy, payment evidence and calculator output. Do not recompute or issue.\"}",
+    "outputKey": "success_fee_invoice"
+   },
+   {
+    "order": 12,
+    "key": "approve_invoice",
+    "name": "approve invoice",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve invoice",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 13,
+    "key": "invoice_issued_by_human",
+    "name": "invoice issued by human",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "invoice issued by human",
+    "inputContractJson": null,
+    "outputKey": null
+   }
+  ]
+ },
+ {
+  "code": "WF-05",
+  "name": "Reorder & Sales Review",
+  "description": "Check stock, sales trends and reorder needs.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "reorder_and_sales_review",
+    "name": "reorder and sales review",
+    "kind": "agent",
+    "agentId": "AG-09",
+    "approverRole": null,
+    "task": "reorder and sales review",
+    "inputContractJson": "{\"id\":\"reorder_and_sales_review-0.2.0\",\"required\":{\"order_history\":\"array\"},\"optional\":{\"company\":\"string\",\"target_country\":\"string\",\"today\":\"date\",\"feedback\":\"string\"},\"output_key\":\"reorder_review\",\"purpose\":\"Review observed supplied order patterns only. Do not propose neighboring markets, investment handoffs, guaranteed dates, or unrelated fee requirements.\",\"calculator\":\"order_history\"}",
+    "outputKey": "reorder_review"
+   },
+   {
+    "order": 2,
+    "key": "actual_buyer_feedback",
+    "name": "actual buyer feedback",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual buyer feedback",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 3,
+    "key": "adjacent_market_research",
+    "name": "adjacent market research",
+    "kind": "agent",
+    "agentId": "AG-02",
+    "approverRole": null,
+    "task": "adjacent market research",
+    "inputContractJson": "{\"id\":\"adjacent_market_research-0.2.0\",\"required\":{\"current_market\":\"string\",\"expansion_markets\":\"array\",\"market_evidence\":\"array\"},\"optional\":{\"company\":\"string\",\"product_materials\":\"object\"},\"output_key\":\"expansion_market_report\",\"purpose\":\"Compare only explicitly supplied candidate markets and evidence; do not invent a neighboring-market relationship.\"}",
+    "outputKey": "expansion_market_report"
+   },
+   {
+    "order": 4,
+    "key": "expansion_proposal",
+    "name": "expansion proposal",
+    "kind": "agent",
+    "agentId": "AG-09",
+    "approverRole": null,
+    "task": "expansion proposal",
+    "inputContractJson": "{\"id\":\"expansion_proposal-0.2.0\",\"required\":{\"expansion_market_report\":\"object\"},\"optional\":{\"company\":\"string\",\"buyer_feedback\":\"object\",\"reorder_review\":\"object\"},\"output_key\":\"expansion_proposal\",\"purpose\":\"Draft an expansion proposal grounded in supplied research and feedback, pending CEO review.\"}",
+    "outputKey": "expansion_proposal"
+   },
+   {
+    "order": 5,
+    "key": "approve_expansion_proposal",
+    "name": "approve expansion proposal",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve expansion proposal",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 6,
+    "key": "expansion_proposal_sent",
+    "name": "expansion proposal sent",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "expansion proposal sent",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 7,
+    "key": "investment_candidate_handoff",
+    "name": "investment candidate handoff",
+    "kind": "agent",
+    "agentId": "AG-10",
+    "approverRole": null,
+    "task": "investment candidate handoff",
+    "inputContractJson": "{\"id\":\"investment_candidate_handoff-0.2.0\",\"required\":{\"company\":\"string\",\"growth_evidence\":\"object\"},\"optional\":{\"buyer_feedback\":\"object\",\"expansion_proposal\":\"object\"},\"output_key\":\"investment_candidate\",\"purpose\":\"Summarize supplied growth evidence for an internal readiness review; no valuation or investor contact.\"}",
+    "outputKey": "investment_candidate"
+   }
+  ]
+ },
+ {
+  "code": "WF-06",
+  "name": "Investment Readiness",
+  "description": "Check investment documents and prepare a report.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "investment_readiness",
+    "name": "investment readiness",
+    "kind": "agent",
+    "agentId": "AG-10",
+    "approverRole": null,
+    "task": "investment readiness",
+    "inputContractJson": "{\"id\":\"investment_readiness-0.2.0\",\"required\":{\"company\":\"string\",\"technology_evidence\":\"array\",\"financial_statements\":\"object\",\"growth_evidence\":\"object\"},\"optional\":{\"patent_evidence\":\"array\",\"readiness_criteria\":\"object\"},\"output_key\":\"investment_readiness_report\",\"purpose\":\"Draft a readiness assessment and evidence gaps, without invented valuation or acceptance thresholds.\"}",
+    "outputKey": "investment_readiness_report"
+   },
+   {
+    "order": 2,
+    "key": "approve_investment_case",
+    "name": "approve investment case",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve investment case",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 3,
+    "key": "advisory_agreement_nda",
+    "name": "advisory agreement nda",
+    "kind": "agent",
+    "agentId": "AG-07",
+    "approverRole": null,
+    "task": "advisory agreement nda",
+    "inputContractJson": "{\"id\":\"advisory_agreement_nda-0.2.0\",\"required\":{\"company\":\"string\",\"advisory_terms\":\"object\",\"contract_template\":\"object\"},\"optional\":{\"investment_readiness_report\":\"object\"},\"output_key\":\"advisory_contract\",\"purpose\":\"Prepare advisory/NDA drafts using explicit terms and template, never sign.\"}",
+    "outputKey": "advisory_contract"
+   },
+   {
+    "order": 4,
+    "key": "approve_advisory_contract",
+    "name": "approve advisory contract",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve advisory contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 5,
+    "key": "signed_advisory_contract",
+    "name": "signed advisory contract",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "signed advisory contract",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 6,
+    "key": "investor_material_pack",
+    "name": "investor material pack",
+    "kind": "agent",
+    "agentId": "AG-10",
+    "approverRole": null,
+    "task": "investor material pack",
+    "inputContractJson": "{\"id\":\"investor_material_pack-0.2.0\",\"required\":{\"company\":\"string\",\"financial_statements\":\"object\",\"technology_evidence\":\"array\"},\"optional\":{\"growth_evidence\":\"object\",\"advisory_agreement\":\"object\"},\"output_key\":\"IR_pack\",\"purpose\":\"Draft investor material from supplied facts; no invented financial results or patent status.\"}",
+    "outputKey": "IR_pack"
+   },
+   {
+    "order": 7,
+    "key": "investor_matching",
+    "name": "investor matching",
+    "kind": "agent",
+    "agentId": "AG-11",
+    "approverRole": null,
+    "task": "investor matching",
+    "inputContractJson": "{\"id\":\"investor_matching-0.2.0\",\"required\":{\"IR_pack\":\"object\",\"investor_candidates\":\"array\"},\"optional\":{\"matching_criteria\":\"object\"},\"output_key\":\"investor_longlist\",\"purpose\":\"Compare only supplied investors using supplied criteria; no invented contacts, check sizes or introductions.\"}",
+    "outputKey": "investor_longlist"
+   },
+   {
+    "order": 8,
+    "key": "approve_investor_longlist",
+    "name": "approve investor longlist",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve investor longlist",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 9,
+    "key": "actual_investor_introductions",
+    "name": "actual investor introductions",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual investor introductions",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 10,
+    "key": "due_diligence_tracker",
+    "name": "due diligence tracker",
+    "kind": "agent",
+    "agentId": "AG-11",
+    "approverRole": null,
+    "task": "due diligence tracker",
+    "inputContractJson": "{\"id\":\"due_diligence_tracker-0.2.0\",\"required\":{\"investor_meetings\":\"object\",\"deal_updates\":\"array\"},\"optional\":{\"company\":\"string\",\"IR_pack\":\"object\"},\"output_key\":\"investment_pipeline\",\"purpose\":\"Prepare an internal due-diligence tracker from actual recorded updates, not presumed investor decisions.\"}",
+    "outputKey": "investment_pipeline"
+   },
+   {
+    "order": 11,
+    "key": "actual_deal_outcome",
+    "name": "actual deal outcome",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "actual deal outcome",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 12,
+    "key": "introduction_fee_invoice_draft",
+    "name": "introduction fee invoice draft",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "introduction fee invoice draft",
+    "inputContractJson": "{\"id\":\"introduction_fee_invoice_draft-0.2.0\",\"required\":{\"advisory_terms\":\"object\",\"deal_outcome\":\"object\"},\"optional\":{\"company\":\"string\",\"invoice_details\":\"object\"},\"output_key\":\"introduction_invoice\",\"purpose\":\"Draft invoice information only from explicit advisory fee triggers and recorded deal outcome.\"}",
+    "outputKey": "introduction_invoice"
+   },
+   {
+    "order": 13,
+    "key": "approve_introduction_fee_invoice",
+    "name": "approve introduction fee invoice",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve introduction fee invoice",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 14,
+    "key": "invoice_issued",
+    "name": "invoice issued",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "invoice issued",
+    "inputContractJson": null,
+    "outputKey": null
+   }
+  ]
+ },
+ {
+  "code": "WF-07",
+  "name": "Agent Performance Commission Basis",
+  "description": "Review agent results and prepare the commission basis.",
+  "ownerRole": "CEO",
+  "steps": [
+   {
+    "order": 1,
+    "key": "agent_performance_commission_basis",
+    "name": "agent performance commission basis",
+    "kind": "agent",
+    "agentId": "AG-04",
+    "approverRole": null,
+    "task": "agent performance commission basis",
+    "inputContractJson": "{\"id\":\"agent_performance_commission_basis-0.2.0\",\"required\":{\"agent_activity\":\"array\",\"orders_and_receipts\":\"array\",\"commission_policy\":\"object\"},\"optional\":{\"company\":\"string\",\"currency\":\"string\"},\"output_key\":\"commission_statement_draft\",\"purpose\":\"Prepare a statement using explicit commission policy and records; never invent a rate or claim payment.\"}",
+    "outputKey": "commission_statement_draft"
+   },
+   {
+    "order": 2,
+    "key": "verified_commission_statements",
+    "name": "verified commission statements",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "verified commission statements",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 3,
+    "key": "monthly_invoices_draft",
+    "name": "monthly invoices draft",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "monthly invoices draft",
+    "inputContractJson": "{\"id\":\"monthly_invoices_draft-0.2.0\",\"required\":{\"billing_register\":\"array\",\"fee_policy\":\"object\"},\"optional\":{\"company\":\"string\",\"commission_statement\":\"object\"},\"output_key\":\"monthly_invoice_drafts\",\"purpose\":\"Draft invoices from supplied billing records and policy, preserving unresolved amounts for review.\"}",
+    "outputKey": "monthly_invoice_drafts"
+   },
+   {
+    "order": 4,
+    "key": "approve_monthly_invoices",
+    "name": "approve monthly invoices",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve monthly invoices",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 5,
+    "key": "invoices_issued",
+    "name": "invoices issued",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "invoices issued",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 6,
+    "key": "payment_run_proposal",
+    "name": "payment run proposal",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "payment run proposal",
+    "inputContractJson": "{\"id\":\"payment_run_proposal-0.2.0\",\"required\":{\"approved_payables\":\"array\"},\"optional\":{\"company\":\"string\",\"commission_statement\":\"object\",\"bank_balance\":\"object\"},\"output_key\":\"payment_run_draft\",\"purpose\":\"Prepare a payment proposal from approved payable records; the CEO must personally execute transfers.\"}",
+    "outputKey": "payment_run_draft"
+   },
+   {
+    "order": 7,
+    "key": "approve_payment_run",
+    "name": "approve payment run",
+    "kind": "approval",
+    "agentId": null,
+    "approverRole": "CEO",
+    "task": "approve payment run",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 8,
+    "key": "transfers_executed_personally",
+    "name": "transfers executed personally",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "transfers executed personally",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 9,
+    "key": "professional_service_tax_pack",
+    "name": "professional service tax pack",
+    "kind": "agent",
+    "agentId": "AG-13",
+    "approverRole": null,
+    "task": "professional service tax pack",
+    "inputContractJson": "{\"id\":\"professional_service_tax_pack-0.2.0\",\"required\":{\"finance_records\":\"array\"},\"optional\":{\"company\":\"string\",\"vendor_records\":\"array\",\"tax_requirements\":\"object\"},\"output_key\":\"tax_pack\",\"purpose\":\"Organize records for the appointed professional; do not claim tax filing or legal tax conclusions.\"}",
+    "outputKey": "tax_pack"
+   },
+   {
+    "order": 10,
+    "key": "accounting_tax_review",
+    "name": "accounting tax review",
+    "kind": "manual",
+    "agentId": null,
+    "approverRole": null,
+    "task": "accounting tax review",
+    "inputContractJson": null,
+    "outputKey": null
+   },
+   {
+    "order": 11,
+    "key": "monthly_finance_report",
+    "name": "monthly finance report",
+    "kind": "agent",
+    "agentId": "AG-12",
+    "approverRole": null,
+    "task": "monthly finance report",
+    "inputContractJson": "{\"id\":\"monthly_finance_report-0.2.0\",\"required\":{\"financial_summary\":\"object\",\"reporting_period\":\"string\"},\"optional\":{\"finance_records\":\"array\",\"company\":\"string\",\"accounting_review\":\"object\",\"payment_run_receipts\":\"object\"},\"output_key\":\"finance_report\",\"purpose\":\"Summarize provided accountant/software financial totals and records; do not invent or estimate P&L totals.\"}",
+    "outputKey": "finance_report"
+   },
+   {
+    "order": 12,
+    "key": "management_briefing",
+    "name": "management briefing",
+    "kind": "agent",
+    "agentId": "AG-00",
+    "approverRole": null,
+    "task": "management briefing",
+    "inputContractJson": "{\"id\":\"management_briefing-0.2.0\",\"required\":{\"finance_report\":\"object\"},\"optional\":{\"pipeline_summary\":\"object\",\"approval_summary\":\"object\",\"company\":\"string\"},\"output_key\":\"management_briefing\",\"purpose\":\"Prepare an executive briefing from supplied reports, distinguishing facts, pending decisions and unknowns.\"}",
+    "outputKey": "management_briefing"
+   }
+  ]
+ }
+]

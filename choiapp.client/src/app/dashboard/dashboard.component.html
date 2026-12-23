@@ -1,0 +1,886 @@
+<div id="view-dash" class="dash">
+  @if (sideOpen()) { <div class="scrim" (click)="sideOpen.set(false)"></div> }
+  <aside class="side" [class.open]="sideOpen()">
+    <div class="brand"><span class="mark"><img src="/earth/choi-robot.png" alt="" width="720" height="920"></span><span>Choi<small>AI Business Operations</small></span></div>
+    <nav aria-label="Dashboard">
+      <button class="nav-item" [class.active]="page() === 'dashboard'" type="button" (click)="nav('dashboard')"><svg class="i"><use href="#i-home"/></svg> Dashboard</button>
+      <button class="nav-item" [class.active]="page() === 'workflows'" type="button" (click)="nav('workflows')"><svg class="i"><use href="#i-flow"/></svg> Workflows</button>
+      <button class="nav-item" [class.active]="page() === 'agents'" type="button" (click)="nav('agents')"><svg class="i"><use href="#i-bot"/></svg> AI Agents</button>
+      <button class="nav-item" [class.active]="page() === 'customers'" type="button" (click)="nav('customers')"><svg class="i"><use href="#i-users"/></svg> Customers</button>
+      <button class="nav-item" [class.active]="page() === 'operations'" type="button" (click)="nav('operations')"><svg class="i"><use href="#i-case"/></svg> Business Operations</button>
+      <button class="nav-item" [class.active]="page() === 'reports'" type="button" (click)="nav('reports')"><svg class="i"><use href="#i-chart"/></svg> Reports</button>
+      <button class="nav-item" [class.active]="page() === 'settings'" type="button" (click)="nav('settings')"><svg class="i"><use href="#i-gear"/></svg> Settings</button>
+      <button class="nav-item" [class.active]="page() === 'help'" type="button" (click)="nav('help')"><svg class="i"><use href="#i-help"/></svg> Help &amp; Support</button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-orb">AI</div>
+    <p class="side-tag">Choi AI Operations<br>Qwen3 4B · shared model</p>
+    <div class="side-user">
+      <div class="avatar">{{ auth.initials() }}</div>
+      <div class="who"><b>{{ user.displayName }}</b><span>{{ user.roles.join(', ') }}</span></div>
+      <button type="button" (click)="signOut()" title="Sign out">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="topbar">
+      <button class="burger" type="button" aria-label="Open menu" (click)="sideOpen.set(true)"><svg class="i"><use href="#i-menu"/></svg></button>
+      <label class="search">
+        <svg class="i sm"><use href="#i-search"/></svg>
+        <input type="search" placeholder="Search workflows and agents..." aria-label="Search workflows and agents" [value]="search()" (input)="search.set($any($event.target).value)">
+      </label>
+      <div class="top-actions">
+        <button class="iconbtn" type="button" aria-label="Notifications" (click)="notesOpen.set(!notesOpen())">
+          <svg class="i"><use href="#i-bell"/></svg>
+          @if (pendingApprovals().length > 0) { <span class="badge">{{ pendingApprovals().length }}</span> }
+        </button>
+        <div class="top-user">
+          <div class="avatar">{{ auth.initials() }}</div>
+          <span class="uname">{{ user.displayName }}</span>
+        </div>
+        @if (notesOpen()) {
+          <div class="notes">
+            <h4>Notifications</h4>
+            @if (pendingApprovals().length === 0) {
+              <div class="n"><div><b>No pending approvals</b><small>New approval gates show here.</small></div></div>
+            }
+            @for (a of pendingApprovals(); track a.id) {
+              <div class="n" style="cursor:pointer" (click)="openCase(a.caseId)">
+                <span class="dot blue"></span>
+                <div><b>{{ a.title }}</b><small>Needs {{ a.approverRole }} · {{ fmtAgo(a.createdAt) }}</small></div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <div class="content">
+      @if (pageError()) {
+        <div class="err-banner" role="alert">
+          <span><svg class="i sm"><use href="#i-lock"/></svg> {{ pageError() }}</span>
+          <button type="button" (click)="clearError()">Dismiss</button>
+        </div>
+      }
+
+      <!-- ============ DASHBOARD ============ -->
+      @if (page() === 'dashboard') {
+        <div class="page">
+          <section class="banner">
+            <span class="demo-tag">● Live data · Choi_AI_Operations</span>
+            <h1>Welcome to Choi</h1>
+            <p class="tagline">Your AI-Powered Business Operations Platform</p>
+            <p class="desc">Automate workflows. Manage operations. Grow your business.</p>
+            <button class="btn white" type="button" (click)="nav('workflows')">Explore Workflows <svg class="i sm"><use href="#i-arrow"/></svg></button>
+          </section>
+
+          @if (dash(); as d) {
+            <section class="stats" aria-label="Key numbers">
+              <div class="stat">
+                <div class="ic" style="background:#2563eb"><svg class="i"><use href="#i-play"/></svg></div>
+                <div class="meta"><div class="lbl">Active Workflows</div><div class="val">{{ d.stats.activeWorkflows }}</div></div>
+              </div>
+              <div class="stat">
+                <div class="ic" style="background:#16a36a"><svg class="i"><use href="#i-check"/></svg></div>
+                <div class="meta"><div class="lbl">Completed Today</div><div class="val">{{ d.stats.completedToday }}</div></div>
+              </div>
+              <div class="stat">
+                <div class="ic" style="background:#7c3aed"><svg class="i"><use href="#i-bot"/></svg></div>
+                <div class="meta"><div class="lbl">AI Agents Online</div><div class="val">{{ d.stats.agentsOnline }} / {{ d.stats.agentsTotal }}</div></div>
+              </div>
+              <div class="stat">
+                <div class="ic" style="background:#f59e0b"><svg class="i"><use href="#i-clock"/></svg></div>
+                <div class="meta"><div class="lbl">Pending Approvals</div><div class="val">{{ d.stats.pendingApprovals }}</div></div>
+              </div>
+            </section>
+
+            <section class="main-grid">
+              <div class="card">
+                <div class="card-head">
+                  <h3><svg class="i"><use href="#i-flow"/></svg> Workflow Progress</h3>
+                  <button class="more" type="button" (click)="nav('workflows')">View All <svg class="i sm"><use href="#i-arrow"/></svg></button>
+                </div>
+                <div class="wf-list">
+                  @for (w of filteredWorkflows(); track w.id; let i = $index) {
+                    <div class="wf-row">
+                      <div class="wf-ic" [style.background]="wfColor(i)">{{ w.id }}</div>
+                      <div class="wf-info"><b>{{ w.name }}</b><span>{{ w.description }}</span></div>
+                      <div class="wf-side">
+                        <span class="status" [class.prog]="w.active" [class.pend]="!w.active">{{ w.latestStatus ? statusLabel(w.latestStatus) : 'Not started' }}</span>
+                        <div class="bar"><i [style.width.%]="w.progress"></i></div>
+                        <span class="wf-pct">{{ w.progress }}%</span>
+                      </div>
+                      <button class="wf-play" type="button" [attr.aria-label]="'Open ' + w.id" (click)="openWorkflowCases(w.id)"><svg class="i sm"><use href="#i-play"/></svg></button>
+                    </div>
+                  }
+                </div>
+                @if (filteredWorkflows().length === 0) { <div class="empty">No workflow matches your search.</div> }
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3><svg class="i"><use href="#i-bot"/></svg> AI Agent Status</h3>
+                  <select class="ag-filter" aria-label="Filter agents by status" [value]="agentStatusFilter()" (change)="setAgentStatusFilter($event)">
+                    <option value="All" [selected]="agentStatusFilter() === 'All'">All statuses</option>
+                    <option value="Online" [selected]="agentStatusFilter() === 'Online'">Online</option>
+                    <option value="Working" [selected]="agentStatusFilter() === 'Working'">Working</option>
+                    <option value="Inactive" [selected]="agentStatusFilter() === 'Inactive'">Inactive</option>
+                  </select>
+                  <button class="more" type="button" (click)="nav('agents')">View Details <svg class="i sm"><use href="#i-arrow"/></svg></button>
+                </div>
+                <div class="ag-grid dash-ag">
+                  @for (a of dashboardAgents(); track a.agentId) {
+                    <button class="ag" type="button" style="cursor:pointer" [attr.title]="a.name + ' · ' + a.roleTitle" (click)="openAgent(a.agentId)">
+                      <svg class="i"><use href="#i-bot"/></svg>{{ a.agentId }}
+                      <small>{{ agentState(a) }}</small>
+                    </button>
+                  }
+                </div>
+                @if (dashboardAgents().length === 0) { <div class="empty">No agent matches your search or status filter.</div> }
+              </div>
+
+              <!-- AI Assistant -->
+              <div class="assistant" id="card-as">
+                <div class="as-top">
+                  <div class="as-head"><svg class="i sm"><use href="#i-bot"/></svg> AI Assistant
+                    <span class="on">{{ sending() ? 'Thinking… ' + sendElapsed() + 's' : 'Ready' }}</span>
+                  </div>
+                  <div class="as-hero">
+                    <div class="as-ava">AI</div>
+                    <div class="as-hello"><b>Hello {{ user.displayName }}!</b><span>How can I help you today?</span></div>
+                  </div>
+                </div>
+                <div class="as-body">
+                  <div class="as-chat">
+                    @for (m of messages(); track $index) {
+                      <div class="msg" [class.bot]="m.who !== 'me'" [class.me]="m.who === 'me'" [class.errmsg]="m.who === 'err'">
+                        @if (m.who === 'bot') {
+                          <div class="msg-agent">AIAgent: {{ m.agentId ? m.agentId + (m.agentName ? ' · ' + m.agentName : '') : 'Assistant' }}</div>
+                        }
+                        <span class="msg-text">{{ m.text }}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="as-quick">
+                    <button class="as-q" type="button" (click)="sendMessage('Check workflow status')"><svg class="i"><use href="#i-flow"/></svg> Check workflow status</button>
+                    <button class="as-q" type="button" (click)="sendMessage('Find customer information')"><svg class="i"><use href="#i-user"/></svg> Find customer information</button>
+                    <button class="as-q" type="button" (click)="sendMessage('Create a report summary')"><svg class="i"><use href="#i-doc"/></svg> Create a report</button>
+                    <button class="as-q" type="button" (click)="sendMessage('Show pending approvals and open tasks')"><svg class="i"><use href="#i-check"/></svg> Show approvals and tasks</button>
+                  </div>
+                  <label class="as-agent-wrap">
+                    <span class="as-agent-lbl">AI Agent</span>
+                    <select class="as-agent" aria-label="AI Agent" [value]="chatAgent()" (change)="setChatAgent($event)">
+                      <option value="">Assistant (general)</option>
+                      @for (a of agents(); track a.agentId) {
+                        <option [value]="a.agentId">{{ a.agentId }} · {{ a.name }}</option>
+                      }
+                    </select>
+                  </label>
+                  <form class="as-form" (submit)="$event.preventDefault(); sendMessage()">
+                    <input placeholder="Type or ask..." aria-label="Ask the AI assistant" autocomplete="off" [value]="chatInput()" (input)="setChatInput($event)" [disabled]="sending()">
+                    <button type="button" [class.rec]="voice.status() === 'recording'" [attr.aria-label]="voice.status() === 'recording' ? 'Stop and send voice' : 'Voice input'" [title]="voice.status() === 'recording' ? 'Stop and send' : 'Voice input'" (click)="toggleMic()">
+                      <svg class="i sm"><use href="#i-mic"/></svg>
+                    </button>
+                    <button type="submit" class="send" aria-label="Send" [disabled]="sending()"><svg class="i sm"><use href="#i-send"/></svg></button>
+                  </form>
+                  <div class="voice-line">
+                    @if (voice.status() === 'recording') { <span class="voice-rec">● Recording… click the mic again to send</span> }
+                    @if (voice.status() === 'transcribing') { <span>Transcribing speech…</span> }
+                    @if (voice.status() === 'speaking') { <span>Speaking… <button type="button" class="mini" (click)="stopSpeaking()">Stop speaking</button></span> }
+                    @if (!voice.sttAvailable) { <span class="voice-warn">This browser has no speech input. Use Chrome or Edge.</span> }
+                    @if (!voice.ttsAvailable) { <span class="voice-warn">This browser has no spoken replies. Use Chrome or Edge.</span> }
+                    @if (voice.sttAvailable) { <span>Speech input: {{ voice.usesBrowserStt() ? 'browser' : 'server' }}</span> }
+                    @if (voice.ttsAvailable) { <span>Spoken replies: {{ voiceStatus()?.ttsConfigured ? 'server' : 'browser' }}</span> }
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="bottom-grid">
+              <div class="card">
+                <div class="card-head">
+                  <h3><svg class="i"><use href="#i-clock"/></svg> Recent Activity</h3>
+                  <button class="more" type="button" (click)="nav('operations')">View All <svg class="i sm"><use href="#i-arrow"/></svg></button>
+                </div>
+                <div class="act-list">
+                  @if (d.activity.length === 0 && d.recentTasks.length === 0) {
+                    <div class="empty">No activity yet. Start a workflow case to see activity here.</div>
+                  }
+                  @for (a of d.activity; track a.createdAt + a.action + a.entityId; let i = $index) {
+                    <div class="act">
+                      <span class="dot" [class.blue]="i % 4 === 0" [class.orange]="i % 4 === 1" [class.green]="i % 4 === 2" [class.purple]="i % 4 === 3"></span>
+                      <span class="t">{{ fmtAgo(a.createdAt) }}</span>
+                      <div><b>{{ actionLabel(a.action) }}</b><span>{{ a.entityType }}{{ a.entityId ? ' · ' + a.entityId : '' }}</span></div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3><svg class="i"><use href="#i-chart"/></svg> Business Analytics</h3>
+                  <div class="more" style="padding:0">
+                    <select aria-label="Chart period" (change)="changeDays($event)" style="border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;color:#33475f;background:#fbfdff">
+                      <option value="30" [selected]="days() === 30">Last 30 Days</option>
+                      <option value="7" [selected]="days() === 7">Last 7 Days</option>
+                      <option value="90" [selected]="days() === 90">Last 90 Days</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ana">
+                  <div class="donut-wrap">
+                    @let s = d.analytics.caseStatus;
+                    @let dn = donut(s);
+                    <div class="donut">
+                      <svg viewBox="0 0 140 140" aria-hidden="true">
+                        <circle cx="70" cy="70" r="54" fill="none" stroke="#e8eef7" stroke-width="16"></circle>
+                        <circle cx="70" cy="70" r="54" fill="none" stroke="#2563eb" stroke-width="16" stroke-linecap="round" [attr.stroke-dasharray]="dn.done + ' ' + dn.c"></circle>
+                        <circle cx="70" cy="70" r="54" fill="none" stroke="#f59e0b" stroke-width="16" [attr.stroke-dasharray]="dn.prog + ' ' + dn.c" [attr.stroke-dashoffset]="-dn.done"></circle>
+                      </svg>
+                      <div class="center"><div><b>{{ s.successRate }}%</b><span>Success Rate</span></div></div>
+                    </div>
+                    <div class="legend">
+                      <div><i style="background:#2563eb"></i> Completed <b>{{ s.completed }}</b></div>
+                      <div><i style="background:#f59e0b"></i> In Progress <b>{{ s.inProgress }}</b></div>
+                      <div><i style="background:#cbd5e1"></i> Other <b>{{ s.pending }}</b></div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap">
+                    <div class="chart-top"><span class="tiny" style="margin:0 10px 0 0;align-self:center">Tasks completed ({{ days() }} days)</span></div>
+                    @let ch = chart(d.analytics);
+                    <svg [attr.viewBox]="'0 0 ' + ch.W + ' ' + ch.H" role="img" aria-label="Tasks completed trend chart">
+                      <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".28"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+                      @for (g of ch.grid; track g.label) {
+                        <line [attr.x1]="ch.L" [attr.y1]="g.y" [attr.x2]="ch.W - ch.R" [attr.y2]="g.y" stroke="#e8eef7" stroke-width="1"/>
+                        <text [attr.x]="ch.L - 8" [attr.y]="g.y + 4" text-anchor="end" font-size="10" fill="#8a9ab0">{{ g.label }}</text>
+                      }
+                      <path [attr.d]="ch.area" fill="url(#gArea)"/>
+                      <polyline [attr.points]="ch.pts" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      @for (p of ch.dots; track $index) {
+                        <circle [attr.cx]="p.cx" [attr.cy]="p.cy" r="3.4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+                      }
+                      @for (l of ch.xLabels; track l.label) {
+                        <text [attr.x]="l.x" [attr.y]="ch.H - 8" [attr.text-anchor]="l.anchor" font-size="10.5" fill="#7b8aa0">{{ l.label }}</text>
+                      }
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </section>
+          } @else {
+            <div class="card"><div class="empty">Loading dashboard…</div></div>
+          }
+        </div>
+      }
+
+      <!-- ============ WORKFLOWS ============ -->
+      @if (page() === 'workflows') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Workflows</h1><p>Seven workflows with clear steps, evidence records, and an owner role.</p></div>
+            @if (can('workflows.run')) { <button class="btn primary" type="button" style="margin-left:auto" (click)="nav('operations')">Start a case <svg class="i sm"><use href="#i-arrow"/></svg></button> }
+          </div>
+          <div class="wf-grid">
+            @for (w of workflows(); track w.workflowCode; let i = $index) {
+              <div class="wf-card">
+                <span class="wid">{{ w.workflowCode }}</span>
+                <h3>{{ w.name }}</h3>
+                <p>{{ w.description }}</p>
+                <p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="pg-tag" [class.wait]="w.openCases === 0 && w.completedCases === 0" [class.off]="!w.isActive">{{ w.steps.length }} steps</span>
+                  @if (w.openCases > 0) { <span class="pg-tag wait">{{ w.openCases }} open</span> }
+                  @if (w.completedCases > 0) { <span class="pg-tag">{{ w.completedCases }} completed</span> }
+                  @if (w.latestCase) { <span class="pg-tag off">{{ statusLabel(w.latestCase.status) }} · {{ w.progress }}%</span> }
+                </p>
+                <div class="aw-actions">
+                  <button class="btn ghost" type="button" (click)="toggleWfSteps(w.workflowCode)">{{ expandedWf() === w.workflowCode ? 'Hide steps' : 'Show steps' }}</button>
+                  <button class="btn ghost" type="button" (click)="openWorkflowCases(w.workflowCode)">View cases</button>
+                </div>
+                @if (expandedWf() === w.workflowCode) {
+                  <ol class="aw-steps" style="margin-top:10px">
+                    @for (s of w.steps; track s.id) {
+                      <li>
+                        <span class="n">{{ s.stepOrder }}</span>
+                        <b [title]="s.name">{{ s.name }}</b>
+                        <span class="pg-tag" [class.wait]="s.kind === 'approval'" [class.off]="s.kind === 'manual'">{{ caseKindLabel(s.kind) }}</span>
+                        <span class="tiny" style="margin:0">{{ s.kind === 'approval' ? (s.approverRole + ' approves') : (s.agentId || 'human') }}</span>
+                      </li>
+                    }
+                  </ol>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ============ AI AGENTS ============ -->
+      @if (page() === 'agents') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>AI Agents</h1><p>15 agents on one shared Qwen3 4B model. Agent work is advisory only.</p></div>
+          </div>
+
+          @if (agentDetail(); as a) {
+            <div class="card">
+              <div class="card-head">
+                <h3><svg class="i"><use href="#i-bot"/></svg> {{ a.agentId }} · {{ a.name }}</h3>
+                <button class="more" type="button" (click)="closeAgent()">Close</button>
+              </div>
+              <div class="agent-detail">
+                <dl class="kv">
+                  <dt>Role</dt><dd>{{ a.roleTitle }}</dd>
+                  <dt>Status</dt><dd><span class="pg-tag" [class.off]="!a.isActive">{{ a.isActive ? 'Active' : 'Inactive' }}</span></dd>
+                  <dt>Model</dt><dd>{{ a.modelConfiguration?.modelName || 'qwen3:4b' }} · {{ a.modelConfiguration?.provider || 'ollama' }} · temp {{ a.modelConfiguration?.temperature ?? 0.3 }} · max tokens {{ a.modelConfiguration?.maxTokens ?? 1024 }}</dd>
+                  <dt>Thinking mode</dt><dd>{{ a.thinkingEnabled ? 'On (for complex tasks)' : 'Off' }}</dd>
+                  <dt>Knowledge access</dt><dd>{{ a.knowledgeBaseAccess }}</dd>
+                  <dt>Tools</dt><dd>{{ a.tools }}</dd>
+                  <dt>Permissions</dt><dd>{{ a.permissions }}</dd>
+                  <dt>Voice</dt><dd>{{ a.voiceEnabled ? 'Enabled' : 'Disabled' }} · voice {{ a.voiceId }} · {{ a.voiceLanguage }}</dd>
+                </dl>
+                <div class="two-col">
+                  <div>
+                    <h4 class="sub-h">Job description</h4>
+                    <pre class="job-desc">{{ a.jobDescription }}</pre>
+                    <h4 class="sub-h">Used in workflows</h4>
+                    @if (a.workflows.length === 0) { <p class="tiny">No workflow mapping.</p> }
+                    <ul class="plain-list">
+                      @for (w of a.workflows; track $index) {
+                        <li><b>{{ w.workflowCode }}</b> {{ w.name }} — {{ w.step }} <span class="pg-tag off">{{ caseKindLabel(w.kind) }}</span></li>
+                      }
+                    </ul>
+                    <h4 class="sub-h">Recent tasks</h4>
+                    @if (a.tasks.length === 0) { <p class="tiny">No tasks yet.</p> }
+                    <ul class="plain-list">
+                      @for (t of a.tasks; track t.id) {
+                        <li>{{ t.title }} <span class="pg-tag" [class.off]="t.status !== 'Completed'" [class.wait]="t.status === 'WaitingManual' || t.status === 'WaitingApproval'">{{ statusLabel(t.status) }}</span> <span class="tiny" style="margin:0">{{ fmtAgo(t.completedAt || t.createdAt) }}</span></li>
+                      }
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 class="sub-h">System instructions</h4>
+                    @if (can('agents.manage')) {
+                      <textarea class="aw-input" rows="10" [value]="agentEdit().systemInstructions" (input)="setAgentField('systemInstructions', $event)"></textarea>
+                      <div class="agent-settings">
+                        <label class="check"><input type="checkbox" [checked]="agentEdit().thinking" (change)="setAgentField('thinking', $event)"> Thinking mode</label>
+                        <label class="check"><input type="checkbox" [checked]="agentEdit().active" (change)="setAgentField('active', $event)"> Active</label>
+                        <label class="check"><input type="checkbox" [checked]="agentEdit().voice" (change)="setAgentField('voice', $event)"> Voice enabled</label>
+                        <label class="aw-f">Temperature <input class="mini-input" type="number" step="0.1" min="0" max="2" [value]="agentEdit().temperature" (change)="setAgentField('temperature', $event)"></label>
+                        <label class="aw-f">Max tokens <input class="mini-input" type="number" step="128" min="128" max="8192" [value]="agentEdit().maxTokens" (change)="setAgentField('maxTokens', $event)"></label>
+                      </div>
+                      <div class="aw-actions">
+                        <button class="btn primary" type="button" [disabled]="busy()" (click)="saveAgent()">Save agent</button>
+                      </div>
+                    } @else {
+                      <pre class="job-desc">{{ a.systemInstructions }}</pre>
+                      <p class="tiny">You need the agents.manage permission to change agent settings.</p>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="card">
+            <div class="pg-list">
+              @for (a of agents(); track a.agentId; let i = $index) {
+                <button class="pg-row row-btn" type="button" (click)="openAgent(a.agentId)">
+                  <div class="wf-ic" [style.background]="agColor(i)">{{ a.agentId }}</div>
+                  <div class="wf-info"><b>{{ a.agentId }} · {{ a.name }}</b><span>{{ a.roleTitle }} · {{ a.tasksCompleted }} tasks done · {{ a.activeTasks }} open</span></div>
+                  @if (a.thinkingEnabled) { <span class="pg-tag wait">Thinking</span> }
+                  <span class="pg-tag" [class.off]="!a.isActive">{{ a.isActive ? (a.activeTasks > 0 ? 'Working' : 'Online') : 'Inactive' }}</span>
+                </button>
+              }
+            </div>
+            <p class="tiny">Every agent step runs on the shared Qwen3 4B service. Agents cannot approve gates or take external actions.</p>
+          </div>
+        </div>
+      }
+
+      <!-- ============ CUSTOMERS ============ -->
+      @if (page() === 'customers') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Customers</h1><p>Customer records linked to workflow cases.</p></div>
+            @if (can('customers.manage')) { <button class="btn primary" type="button" style="margin-left:auto" (click)="newCustomer()">Add customer</button> }
+          </div>
+
+          <div class="card">
+            <label class="search" style="max-width:420px;margin-bottom:12px">
+              <svg class="i sm"><use href="#i-search"/></svg>
+              <input type="search" placeholder="Search by name, email or city..." aria-label="Search customers" [value]="custQuery()" (input)="setCustQuery($event)">
+            </label>
+
+            @if (showCustForm()) {
+              <div class="form-card">
+                <h4 class="sub-h">{{ custForm().id ? 'Edit customer' : 'New customer' }}</h4>
+                <div class="form-grid">
+                  <label class="field">Name *<input [value]="custForm().name" (input)="setCustField('name', $event)" placeholder="Company name"></label>
+                  <label class="field">Email<input [value]="custForm().email" (input)="setCustField('email', $event)" placeholder="name@example.com"></label>
+                  <label class="field">Phone<input [value]="custForm().phone" (input)="setCustField('phone', $event)"></label>
+                  <label class="field">City<input [value]="custForm().city" (input)="setCustField('city', $event)"></label>
+                  <label class="field">Country<input [value]="custForm().country" (input)="setCustField('country', $event)"></label>
+                  <label class="field">Status
+                    <select [value]="custForm().status" (change)="setCustField('status', $event)">
+                      <option value="Active">Active</option>
+                      <option value="Pending check">Pending check</option>
+                      <option value="Inactive">Inactive</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field" style="margin-top:10px">Notes<textarea class="aw-input" rows="2" [value]="custForm().notes" (input)="setCustField('notes', $event)"></textarea></label>
+                <div class="aw-actions">
+                  <button class="btn primary" type="button" [disabled]="busy()" (click)="saveCustomer()">{{ busy() ? 'Saving…' : 'Save customer' }}</button>
+                  <button class="btn ghost" type="button" (click)="cancelCustForm()">Cancel</button>
+                </div>
+              </div>
+            }
+
+            <div class="pg-list">
+              @if (customers().length === 0) { <div class="empty">No customers found. Add the first customer to link workflow cases.</div> }
+              @for (c of customers(); track c.id; let i = $index) {
+                <div class="pg-row">
+                  <div class="wf-ic" [style.background]="agColor(i)">{{ initials(c.name) }}</div>
+                  <div class="wf-info"><b>{{ c.name }}</b><span>{{ c.email || 'no email' }} · {{ c.city || '—' }}{{ c.country ? ', ' + c.country : '' }} · {{ c.openCases }} open case(s) of {{ c.totalCases }}</span></div>
+                  <span class="pg-tag" [class.wait]="c.status === 'Pending check'" [class.off]="c.status === 'Inactive'">{{ c.status }}</span>
+                  @if (can('customers.manage')) {
+                    <button class="btn ghost small" type="button" (click)="editCustomer(c)">Edit</button>
+                    <button class="btn ghost small" type="button" (click)="deleteCustomer(c)">Remove</button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ============ BUSINESS OPERATIONS ============ -->
+      @if (page() === 'operations') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Business Operations</h1><p>Cases, approval gates, manual steps and daily operations.</p></div>
+          </div>
+
+          @if (dash(); as d) {
+            <div class="pg-grid">
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Open Cases</div><div class="val" style="font-size:25px;font-weight:800">{{ d.stats.activeWorkflows }}</div></div>
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Pending Approvals</div><div class="val" style="font-size:25px;font-weight:800">{{ d.stats.pendingApprovals }}</div></div>
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Completed Today</div><div class="val" style="font-size:25px;font-weight:800">{{ d.stats.completedToday }}</div></div>
+            </div>
+          }
+
+          <!-- Approvals -->
+          <div class="card">
+            <div class="card-head"><h3><svg class="i"><use href="#i-shield"/></svg> Pending Approval Gates</h3></div>
+            @if (approvals().length === 0) { <div class="empty">No approval gates are waiting.</div> }
+            <div class="pg-list">
+              @for (a of approvals(); track a.id) {
+                <div class="pg-row">
+                  <span class="dot orange" style="width:9px;height:9px;border-radius:50%;flex:none"></span>
+                  <div class="wf-info">
+                    <b>{{ a.title }}</b>
+                    <span>{{ a.workflowCode }} {{ a.workflowName }} · step: {{ a.stepName }} · needs <b>{{ a.approverRole }}</b> · {{ fmtAgo(a.createdAt) }}</span>
+                    @if (a.summary) { <span>{{ a.summary }}</span> }
+                  </div>
+                  <button class="btn ghost small" type="button" (click)="openCase(a.caseId)">Open case</button>
+                  @if (a.canDecide) {
+                    <button class="btn primary small" type="button" [disabled]="busy()" (click)="decide(a, 'Approved')">Approve</button>
+                    <button class="btn ghost small danger" type="button" [disabled]="busy()" (click)="decide(a, 'Rejected')">Reject</button>
+                  } @else {
+                    <span class="pg-tag off">No decision right</span>
+                  }
+                </div>
+              }
+            </div>
+            <p class="tiny">A gate moves only when a user with the named role approves. Contracts, payments and appointments never auto-approve.</p>
+          </div>
+
+          <!-- Cases -->
+          <div class="card">
+            <div class="card-head">
+              <h3><svg class="i"><use href="#i-case"/></svg> Cases</h3>
+              <div class="more" style="padding:0">
+                <select aria-label="Filter cases" (change)="caseFilter.set($any($event.target).value); loadCases()" style="border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;color:#33475f;background:#fbfdff">
+                  <option value="">All statuses</option>
+                  <option value="InProgress">In Progress</option>
+                  <option value="WaitingApproval">Waiting Approval</option>
+                  <option value="WaitingManual">Waiting Manual</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Failed">Failed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            @if (cases().length === 0) { <div class="empty">No cases yet. Start a case in the Agent Workflow panel.</div> }
+            <div class="pg-list">
+              @for (c of cases(); track c.id) {
+                <div class="pg-row">
+                  <div class="wf-ic" style="background:#0a1c38;font-size:9.5px">{{ c.workflowCode }}</div>
+                  <div class="wf-info"><b>{{ c.caseNumber }} · {{ c.workflowName }}</b><span>{{ c.customerName || 'No customer' }} · step {{ c.currentStepOrder }}/{{ c.totalSteps }} · updated {{ fmtAgo(c.updatedAt) }}</span></div>
+                  <span class="pg-tag" [class.wait]="statusClass(c.status) === 'wait'" [class.off]="statusClass(c.status) === 'off'" [class.bad]="statusClass(c.status) === 'bad'">{{ statusLabel(c.status) }}</span>
+                  <button class="btn ghost small" type="button" (click)="openCase(c.id)">Open</button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Agent Workflow runner -->
+          <div class="card" id="awCard">
+            <div class="card-head">
+              <h3><svg class="i"><use href="#i-flow"/></svg> Agent Workflow</h3>
+            </div>
+            <p class="tiny" style="margin:-6px 0 12px">Start a case with real data. Agent steps use the shared Qwen3 4B service. Approval gates wait for a named role. Manual steps wait for a human note.</p>
+            @if (can('workflows.run')) {
+              <div class="aw-bar">
+                <label class="aw-f">Workflow
+                  <select aria-label="Choose workflow" [value]="newCase().workflowCode" (change)="setNewCaseField('workflowCode', $event)">
+                    @for (w of workflows(); track w.workflowCode) {
+                      <option [value]="w.workflowCode">{{ w.workflowCode }} · {{ w.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="aw-f">Customer (optional)
+                  <select aria-label="Choose customer" [value]="newCase().customerId" (change)="setNewCaseField('customerId', $event)">
+                    <option value="">No customer</option>
+                    @for (cu of customers(); track cu.id) {
+                      <option [value]="cu.id">{{ cu.name }}</option>
+                    }
+                  </select>
+                </label>
+                <button class="btn primary" type="button" [disabled]="busy()" (click)="startCase()">{{ busy() ? 'Working…' : 'Start case' }}</button>
+              </div>
+              <textarea class="aw-input" aria-label="Case data JSON" spellcheck="false" placeholder='{"enquiry": "..."}' [value]="newCase().inputs" (input)="setNewCaseField('inputs', $event)"></textarea>
+            } @else {
+              <p class="tiny">Your role can view cases but cannot start them.</p>
+            }
+
+            @if (caseDetail(); as cd) {
+              <div class="aw-case">
+                <div class="aw-head">
+                  <h4>{{ cd.caseNumber }} · {{ cd.workflowName }}</h4>
+                  <span class="pg-tag" [class.wait]="statusClass(cd.status) === 'wait' || statusClass(cd.status) === 'off'" [class.bad]="statusClass(cd.status) === 'bad'">{{ statusLabel(cd.status) }}</span>
+                  @if (can('workflows.run') && (cd.status === 'WaitingApproval' || cd.status === 'WaitingManual' || cd.status === 'InProgress')) {
+                    <button class="btn ghost small" type="button" style="margin-left:auto" [disabled]="busy()" (click)="cancelCase()">Cancel case</button>
+                  }
+                </div>
+                <p class="tiny" style="margin:0 0 8px">{{ cd.customerName ? 'Customer: ' + cd.customerName + ' · ' : '' }}Step {{ cd.currentStepOrder }} of {{ cd.totalSteps }} · started {{ fmtDate(cd.startedAt) }}</p>
+                <div class="bar"><i [style.width.%]="cd.progress"></i></div>
+
+                <!-- Current approval gate -->
+                @for (ap of cd.approvals; track ap.id) {
+                  @if (ap.status === 'Pending') {
+                    <div class="aw-cur" style="border-color:#fcd34d;background:#fffbeb">
+                      <span class="pg-tag wait">Approval gate</span>
+                      <div class="wf-info"><b>{{ ap.title }}</b><span>Needs {{ ap.approverRole }} decision{{ ap.summary ? ' · ' + ap.summary : '' }}</span></div>
+                      @if (can('approvals.decide') && userRoles().includes(ap.approverRole)) {
+                        <button class="btn primary small" type="button" [disabled]="busy()" (click)="approveFromCase(ap, 'Approved')">Approve</button>
+                        <button class="btn ghost small danger" type="button" [disabled]="busy()" (click)="approveFromCase(ap, 'Rejected')">Reject</button>
+                      } @else {
+                        <span class="pg-tag off">Waits for {{ ap.approverRole }}</span>
+                      }
+                    </div>
+                  }
+                }
+
+                <!-- Current step -->
+                @for (s of cd.steps; track s.id) {
+                  @if (s.stepOrder === cd.currentStepOrder && cd.status !== 'Completed' && cd.status !== 'Rejected' && cd.status !== 'Cancelled') {
+                    <div class="aw-cur">
+                      <span class="pg-tag" [class.wait]="s.kind === 'approval'" [class.off]="s.kind === 'manual'">{{ caseKindLabel(s.kind) }}</span>
+                      <div class="wf-info">
+                        <b>{{ s.stepOrder }}. {{ s.name }}</b>
+                        <span>{{ s.kind === 'approval' ? 'Approver: ' + s.approverRole : (s.agentId ? 'Agent: ' + s.agentId : 'Human step') }}{{ s.taskDescription ? ' · ' + s.taskDescription : '' }}</span>
+                      </div>
+                    </div>
+                  }
+                }
+
+                <ol class="aw-steps">
+                  @for (s of cd.steps; track s.id) {
+                    <li [class.done]="s.status === 'Completed'" [class.now]="s.stepOrder === cd.currentStepOrder && cd.status !== 'Completed' && cd.status !== 'Rejected' && cd.status !== 'Cancelled'">
+                      <span class="n">{{ s.status === 'Completed' ? '✓' : s.stepOrder }}</span>
+                      <b [title]="s.name">{{ s.name }}</b>
+                      @if (s.agentId) { <span class="tiny" style="margin:0">{{ s.agentId }}</span> }
+                      <span class="pg-tag" [class.wait]="s.status === 'WaitingApproval' || s.status === 'WaitingManual'" [class.off]="s.status === 'Pending'" [class.bad]="s.status === 'Failed' || s.status === 'Rejected'">{{ statusLabel(s.status) }}</span>
+                    </li>
+                  }
+                </ol>
+
+                @if (cd.status === 'WaitingManual') {
+                  @if (can('workflows.run')) {
+                    <div class="manual-box">
+                      <h4 class="sub-h">Manual step input</h4>
+                      <textarea class="aw-input" placeholder="Enter your manual evidence or result for this step" aria-label="Step note" [value]="manualNote()" (input)="setManualNote($event)"></textarea>
+                      <div class="aw-actions">
+                        <button class="btn primary" type="button" [disabled]="busy()" (click)="completeManual()">Save note and go to next step</button>
+                        <button class="btn ghost" type="button" (click)="exportCase()"><svg class="i sm"><use href="#i-download"/></svg> Export case JSON</button>
+                      </div>
+                      <p class="tiny">Manual Complete records user evidence (USER_RECORDED_NOT_INDEPENDENTLY_VERIFIED). It is not formal acceptance.</p>
+                    </div>
+                  }
+                  @if (can('operations.manage')) {
+                    <div class="aw-actions">
+                      <label class="aw-f">Assign waiting task to
+                        <select aria-label="Assign task" [value]="assignTarget()" (change)="setAssignTarget($event)">
+                          <option value="">Choose person or agent</option>
+                          <option [value]="user.id">Me ({{ user.displayName }})</option>
+                          @for (a of agents(); track a.agentId) {
+                            <option [value]="a.agentId">{{ a.agentId }} · {{ a.name }}</option>
+                          }
+                        </select>
+                      </label>
+                      <button class="btn ghost" type="button" [disabled]="busy()" (click)="assignCurrentTask()">Assign task</button>
+                    </div>
+                  }
+                }
+
+                @if (cd.status === 'WaitingApproval') {
+                  <div class="aw-actions">
+                    <button class="btn ghost" type="button" (click)="exportCase()"><svg class="i sm"><use href="#i-download"/></svg> Export case JSON</button>
+                  </div>
+                }
+
+                @if (cd.evidence.length > 0) {
+                  <h4 class="sub-h" style="margin-top:14px">Evidence records</h4>
+                  <ul class="plain-list">
+                    @for (ev of cd.evidence; track ev.id) {
+                      <li><b>{{ ev.title }}</b> <span class="tiny" style="margin:0">by {{ ev.by }} · {{ fmtAgo(ev.createdAt) }} · {{ ev.evidenceType }}</span><br>{{ ev.content }}</li>
+                    }
+                  </ul>
+                }
+
+                @if (cd.approvals.length > 0) {
+                  <h4 class="sub-h" style="margin-top:14px">Approval history</h4>
+                  <ul class="plain-list">
+                    @for (ap of cd.approvals; track ap.id) {
+                      <li>
+                        <b>{{ ap.title }}</b> — {{ ap.status }} <span class="tiny" style="margin:0">({{ ap.approverRole }})</span>
+                        @for (d of ap.decisions; track $index) {
+                          <br><span class="tiny" style="margin:0">{{ d.decision }} by {{ d.by }} · {{ fmtDate(d.decidedAt) }}{{ d.comment ? ' · ' + d.comment : '' }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+
+                <h4 class="sub-h" style="margin-top:14px">Case inputs</h4>
+                <pre class="job-desc">{{ pretty(cd.inputsJson) }}</pre>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ============ REPORTS ============ -->
+      @if (page() === 'reports') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Reports</h1><p>Simple reports on workflows, agents, and approvals.</p></div>
+            @if (reports(); as r) { <span class="demo-tag2">Updated {{ fmtAgo(r.generatedAt) }}</span> }
+          </div>
+          @if (reports(); as r) {
+            <div class="pg-grid">
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Total Cases</div><div class="val" style="font-size:25px;font-weight:800">{{ r.totals.cases }}</div></div>
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Completed</div><div class="val" style="font-size:25px;font-weight:800">{{ r.totals.completed }}</div></div>
+              <div class="card"><div class="lbl" style="color:var(--muted);font-size:12.5px">Open / Pending Approvals</div><div class="val" style="font-size:25px;font-weight:800">{{ r.totals.open }} / {{ r.totals.pendingApprovals }}</div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3><svg class="i"><use href="#i-flow"/></svg> Workflow Summary (RPT-02)</h3></div>
+              <div class="pg-list">
+                @for (w of r.workflows; track w.code) {
+                  <div class="pg-row">
+                    <div class="wf-ic" style="background:#2563eb">{{ w.code }}</div>
+                    <div class="wf-info"><b>{{ w.name }}</b><span>{{ w.steps }} steps · {{ w.open }} open · {{ w.completed }} completed · {{ w.rejected }} rejected</span></div>
+                    <span class="pg-tag">{{ w.total }} cases</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3><svg class="i"><use href="#i-bot"/></svg> Agent Performance (RPT-03)</h3></div>
+              <div class="pg-list">
+                @for (a of r.agents; track a.agentId) {
+                  <div class="pg-row">
+                    <div class="wf-ic" style="background:#0d9488">{{ a.agentId }}</div>
+                    <div class="wf-info"><b>{{ a.agentId }} · {{ a.name }}</b><span>{{ a.completed }} done · {{ a.failed }} failed · {{ a.waiting }} waiting · {{ a.totalTokens }} tokens</span></div>
+                    <span class="pg-tag" [class.wait]="a.successRate === null" [class.off]="a.successRate === 0">{{ a.successRate === null ? 'No runs' : a.successRate + '%' }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3><svg class="i"><use href="#i-shield"/></svg> Approval Log (RPT-04)</h3></div>
+              @if (r.approvals.length === 0) { <div class="empty">No approval requests yet.</div> }
+              <div class="pg-list">
+                @for (a of r.approvals; track a.id) {
+                  <div class="pg-row">
+                    <div class="wf-info"><b>{{ a.title }}</b><span>{{ a.workflowCode }} · needs {{ a.approverRole }} · {{ fmtDate(a.createdAt) }}{{ a.decidedAt ? ' · decided ' + fmtDate(a.decidedAt) : '' }}</span></div>
+                    <span class="pg-tag" [class.wait]="a.status === 'Pending'" [class.off]="a.status === 'Rejected' || a.status === 'Cancelled'">{{ a.status }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3><svg class="i"><use href="#i-bolt"/></svg> Model Usage</h3></div>
+              @if (r.modelUsage.length === 0) { <div class="empty">No model calls recorded yet.</div> }
+              <div class="pg-list">
+                @for (u of r.modelUsage; track u.model) {
+                  <div class="pg-row">
+                    <div class="wf-info"><b>{{ u.model }}</b><span>{{ u.calls }} calls · {{ u.tokens }} tokens · average {{ u.avgLatencyMs }} ms</span></div>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="card"><div class="empty">Loading reports…</div></div>
+          }
+        </div>
+      }
+
+      <!-- ============ SETTINGS ============ -->
+      @if (page() === 'settings') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Settings</h1><p>Your account, system status and knowledge base.</p></div>
+          </div>
+
+          @if (settings(); as s) {
+            <div class="bottom-grid">
+              <div class="card">
+                <div class="card-head"><h3><svg class="i"><use href="#i-gear"/></svg> Account</h3></div>
+                <dl class="kv">
+                  <dt>Username</dt><dd>{{ s.account.username }}</dd>
+                  <dt>Display name</dt><dd>{{ s.account.displayName }}</dd>
+                  <dt>Email</dt><dd>{{ s.account.email || '—' }}</dd>
+                  <dt>Roles</dt><dd>{{ s.account.roles.join(', ') }}</dd>
+                  <dt>Role titles</dt><dd>{{ s.account.roleTitles.join(', ') }}</dd>
+                  <dt>Permissions</dt><dd>{{ s.account.permissions.join(', ') }}</dd>
+                  <dt>Last sign in</dt><dd>{{ fmtDate(s.account.lastLoginAt) }}</dd>
+                </dl>
+                <div class="aw-actions">
+                  <button class="btn ghost" type="button" (click)="signOut()">Sign out</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3><svg class="i"><use href="#i-shield"/></svg> System status</h3></div>
+                <dl class="kv">
+                  <dt>Database</dt><dd>{{ s.system.database }}</dd>
+                  <dt>AI model</dt><dd><span class="pg-tag" [class.off]="!s.system.qwen.configured">{{ s.system.qwen.configured ? 'Configured' : 'Not configured' }}</span> {{ s.system.qwen.model }}</dd>
+                  <dt>Server speech input (STT)</dt><dd><span class="pg-tag" [class.off]="!s.system.voice.sttConfigured">{{ s.system.voice.sttConfigured ? 'Configured' : 'Not configured' }}</span> {{ s.system.voice.sttConfigured ? '' : '(browser speech is used)' }}</dd>
+                  <dt>Server speech output (TTS)</dt><dd><span class="pg-tag" [class.off]="!s.system.voice.ttsConfigured">{{ s.system.voice.ttsConfigured ? 'Configured' : 'Not configured' }}</span> {{ s.system.voice.ttsConfigured ? '' : '(browser speech is used)' }}</dd>
+                  <dt>Workflows / Agents / Users</dt><dd>{{ s.system.workflows }} / {{ s.system.agents }} / {{ s.system.users }}</dd>
+                </dl>
+                <h4 class="sub-h">Change password</h4>
+                <div class="form-grid">
+                  <label class="field">Current password<input type="password" [value]="pwForm().current" (input)="setPwField('current', $event)" autocomplete="current-password"></label>
+                  <label class="field">New password (10+ characters)<input type="password" [value]="pwForm().next" (input)="setPwField('next', $event)" autocomplete="new-password"></label>
+                </div>
+                <div class="aw-actions">
+                  <button class="btn ghost" type="button" [disabled]="busy()" (click)="changePassword()">Change password</button>
+                </div>
+              </div>
+            </div>
+
+            @if (s.users) {
+              <div class="card">
+                <div class="card-head"><h3><svg class="i"><use href="#i-users"/></svg> Users</h3></div>
+                <div class="pg-list">
+                  @for (u of s.users; track u.id) {
+                    <div class="pg-row">
+                      <div class="wf-ic" style="background:#2563eb">{{ initials(u.displayName) }}</div>
+                      <div class="wf-info"><b>{{ u.displayName }} · {{ u.username }}</b><span>{{ u.roles.join(', ') }} · {{ u.email || 'no email' }} · last sign in {{ fmtDate(u.lastLoginAt) }}</span></div>
+                      <span class="pg-tag" [class.off]="!u.isActive">{{ u.isActive ? 'Active' : 'Inactive' }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="card"><div class="empty">Loading settings…</div></div>
+          }
+
+          <div class="card">
+            <div class="card-head"><h3><svg class="i"><use href="#i-doc"/></svg> Knowledge base</h3></div>
+            @if (kbs().length === 0) { <div class="empty">No knowledge bases yet.@if (can('knowledge.manage')) { Create one below. }</div> }
+            @for (kb of kbs(); track kb.id) {
+              <div style="margin-bottom:12px">
+                <h4 class="sub-h">{{ kb.name }} <span class="tiny" style="margin:0">{{ kb.description }}</span></h4>
+                @for (d of kb.documents; track d.id) {
+                  <div class="pg-row">
+                    <div class="wf-info"><b>{{ d.title }}</b><span>{{ d.sourceType }} · {{ d.chunks }} chunks · {{ fmtDate(d.createdAt) }}</span></div>
+                    @if (can('knowledge.manage')) { <button class="btn ghost small" type="button" (click)="deleteDoc(d)">Delete</button> }
+                  </div>
+                }
+              </div>
+            }
+            @if (can('knowledge.manage')) {
+              <div class="form-card" style="margin-top:8px">
+                <h4 class="sub-h">Add knowledge</h4>
+                <div class="form-grid">
+                  <label class="field">New knowledge base name<input [value]="newKbName()" (input)="setNewKbName($event)" placeholder="e.g. Company playbooks"></label>
+                  <div style="display:flex;align-items:flex-end"><button class="btn ghost" type="button" (click)="createKb()">Create knowledge base</button></div>
+                </div>
+                @if (kbs().length > 0) {
+                  <div class="form-grid" style="margin-top:10px">
+                    <label class="field">Knowledge base
+                      <select [value]="newDoc().knowledgeBaseId" (change)="setNewDocField('knowledgeBaseId', $event)">
+                        <option [value]="0">Choose knowledge base</option>
+                        @for (kb of kbs(); track kb.id) { <option [value]="kb.id">{{ kb.name }}</option> }
+                      </select>
+                    </label>
+                    <label class="field">Document title<input [value]="newDoc().title" (input)="setNewDocField('title', $event)"></label>
+                  </div>
+                  <label class="field" style="margin-top:10px">Document text<textarea class="aw-input" rows="4" [value]="newDoc().content" (input)="setNewDocField('content', $event)"></textarea></label>
+                  <div class="aw-actions"><button class="btn primary" type="button" [disabled]="busy()" (click)="addDoc()">Add document</button></div>
+                }
+              </div>
+            }
+          </div>
+
+          @if (can('audit.view') && audit(); as a) {
+            <div class="card">
+              <div class="card-head"><h3><svg class="i"><use href="#i-clock"/></svg> Audit log</h3></div>
+              <div class="pg-list">
+                @for (l of a.audit; track l.id) {
+                  <div class="pg-row">
+                    <div class="wf-info"><b>{{ actionLabel(l.action) }}</b><span>{{ l.entityType }}{{ l.entityId ? ' · ' + l.entityId : '' }} · {{ fmtDate(l.createdAt) }} · {{ l.ipAddress || 'local' }}</span></div>
+                  </div>
+                }
+              </div>
+              @if (a.errors.length > 0) {
+                <h4 class="sub-h" style="margin-top:12px">Recent server errors</h4>
+                <div class="pg-list">
+                  @for (e of a.errors; track e.id) {
+                    <div class="pg-row">
+                      <div class="wf-info"><b>{{ e.message }}</b><span>{{ e.source }} · {{ e.path }} · {{ fmtDate(e.createdAt) }}</span></div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ============ HELP ============ -->
+      @if (page() === 'help') {
+        <div class="page">
+          <div class="page-head">
+            <div><h1>Help &amp; Support</h1><p>Quick answers about how Choi works.</p></div>
+          </div>
+          <div class="pg-grid">
+            <div class="faq"><b>How do I sign in?</b><span>Use your Choi username and password. The server administrator creates accounts and sets the first owner password with the CHOI_BOOTSTRAP_PASSWORD variable.</span></div>
+            <div class="faq"><b>What runs the AI agents?</b><span>All 15 agents share one Qwen3 4B service. If the model service is not configured or not reachable, steps fail with a clear error. The system never fakes an AI result.</span></div>
+            <div class="faq"><b>What is Manual Complete?</b><span>It records a human note as evidence for a manual step. It is not formal acceptance. The record type is USER_RECORDED_NOT_INDEPENDENTLY_VERIFIED.</span></div>
+            <div class="faq"><b>Why do approvals wait?</b><span>A gate needs a user with the named role (CEO or CLIENT). Contracts, payments and appointments never auto-approve. Approvers must also have the approvals.decide permission.</span></div>
+            <div class="faq"><b>How does voice work?</b><span>Click the mic to record. If the server has a speech-to-text service, the server transcribes the audio and saves the transcript. If not, the browser transcribes your speech. The selected AI Agent answers your question, and its reply is shown with an AIAgent label and spoken. Click Stop speaking to stop audio.</span></div>
+            <div class="faq"><b>Where is my data?</b><span>All data is stored in the SQL Server database Choi_AI_Operations. Conversations, voice transcripts, cases, approvals, evidence and audit records are saved on the server.</span></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (toast()) { <div class="toast on" role="status" aria-live="polite">{{ toast() }}</div> }
+</div>

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="choiapp.client/choiapp.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ChoiApp.Server/ChoiApp.Server.csproj" />
+</Solution>

@@ -1,0 +1,35 @@
+<div id="view-landing">
+  <header class="nav">
+    <div class="nav-in">
+      <button class="brand" type="button" (click)="go.emit('landing')">
+        <span class="mark"><img src="/earth/choi-robot.png" alt="" width="720" height="920"></span>
+        <span>Choi<small>AI Business Operations</small></span>
+      </button>
+      <nav class="nav-links" aria-label="Main">
+        <button class="btn primary" type="button" (click)="go.emit('login')">Sign in</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="pill"><span class="dot"></span> AI Business Operations Platform</span>
+      <h1>Welcome to <span>Choi</span></h1>
+      <p class="lead">Your AI-Powered Business Operations Platform</p>
+      <p class="sub">Automate workflows. Manage operations. Grow your business. Run workflows, coordinate AI agents, track approvals, and read clear reports in one place.</p>
+      <div class="cta-row">
+        <button class="btn primary big" type="button" (click)="go.emit('login')">Sign in to dashboard <svg class="i sm"><use href="#i-arrow"/></svg></button>
+        <button class="btn ghost big" type="button" (click)="go.emit('login')">Explore Workflows</button>
+      </div>
+      <p class="tiny">Seven workflows · 15 AI agents · approval gates · evidence records · audit log</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="chip c1"><span class="ic blue"><svg class="i sm"><use href="#i-flow"/></svg></span><span>WF-01<small>7 workflows</small></span></div>
+      <div class="chip c2"><span class="ic green"><svg class="i sm"><use href="#i-bot"/></svg></span><span>AG-00<small>15 AI agents</small></span></div>
+      <div class="chip c3"><span class="ic purple"><svg class="i sm"><use href="#i-chart"/></svg></span><span>Qwen3 4B<small>Shared AI model</small></span></div>
+      <div class="chip c4"><span class="ic orange"><svg class="i sm"><use href="#i-clock"/></svg></span><span>Evidence<small>Approval gates</small></span></div>
+      <div class="orb"><span>AI</span></div>
+    </div>
+  </section>
+</div>
