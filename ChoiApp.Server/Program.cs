@@ -184,9 +184,8 @@ app.MapGet("/health/db", async (IConfiguration cfg, AppDbContext db) =>
     var source = hasDefaultConn ? "DefaultConnection" : (hasDefault ? "Default" : "None");
     try
     {
-        var canConnect = await db.Database.CanConnectAsync();
-        if (!canConnect)
-            return Results.Ok(new { ok = false, source, error = "CanConnectAsync returned false." });
+        await db.Database.OpenConnectionAsync();
+        await db.Database.CloseConnectionAsync();
         var roles = await db.Roles.CountAsync();
         var users = await db.Users.CountAsync();
         return Results.Ok(new { ok = true, source, roles, users });
