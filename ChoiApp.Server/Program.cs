@@ -20,7 +20,8 @@ if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var portNum
 var conn = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not set.");
-builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn));
+builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn, sql =>
+    sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null)));
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
 if (string.IsNullOrWhiteSpace(jwt.Key))
