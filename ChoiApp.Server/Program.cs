@@ -25,9 +25,15 @@ var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOp
 if (string.IsNullOrWhiteSpace(jwt.Key))
 {
     if (builder.Environment.IsDevelopment())
+    {
         jwt.Key = "dev-only-choi-jwt-signing-key-change-me-please-0123456789";
+    }
     else
-        throw new InvalidOperationException("Jwt:Key is not set. Set the JWT key (at least 32 characters) in the environment.");
+    {
+        // Generate an ephemeral key so PaaS deployments (e.g. Railway) do not crash-loop before Jwt__Key is configured.
+        jwt.Key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+        Console.Error.WriteLine("WARNING: Jwt:Key is not set. Using an ephemeral signing key; set Jwt__Key (>= 32 chars) in environment variables for persistent sessions.");
+    }
 }
 if (jwt.Key.Length < 32) throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
 
@@ -53,6 +59,7 @@ builder.Services.AddScoped<QwenClient>();
 builder.Services.AddScoped<VoiceService>();
 builder.Services.AddScoped<WorkflowEngine>();
 builder.Services.AddScoped<AssistantService>();
+builder.Services.AddScoped<ToolRegistryService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -135,7 +142,8 @@ try
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var boot = scope.ServiceProvider.GetRequiredService<BootstrapOptions>();
         var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        await db.Database.MigrateAsync();
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await db.Database.MigrateAsync(cts.Token);
         await DbSeeder.SeedAsync(db, boot, app.Configuration, log);
     }
 }

@@ -2,12 +2,14 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, computed, in
 import { ApiService } from '../core/api.service';
 import { AuthService, AuthUser } from '../core/auth.service';
 import { VoiceService } from '../core/voice.service';
+import { FloatingVoiceAssistantComponent } from '../shared/floating-voice-assistant.component';
 
 type Page = 'dashboard' | 'workflows' | 'agents' | 'customers' | 'operations' | 'reports' | 'settings' | 'help';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
+  imports: [FloatingVoiceAssistantComponent],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {

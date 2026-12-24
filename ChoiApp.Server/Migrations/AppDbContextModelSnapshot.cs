@@ -182,6 +182,50 @@ namespace ChoiApp.Server.Migrations
                     b.ToTable("AgentInstructions");
                 });
 
+            modelBuilder.Entity("ChoiApp.Server.Models.AgentMemory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AgentRefId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MemoryKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("MemoryValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentRefId");
+
+                    b.HasIndex("UserId", "AgentRefId", "MemoryKey")
+                        .IsUnique();
+
+                    b.ToTable("AgentMemories");
+                });
+
             modelBuilder.Entity("ChoiApp.Server.Models.AgentModelConfiguration", b =>
                 {
                     b.Property<int>("Id")
@@ -344,6 +388,66 @@ namespace ChoiApp.Server.Migrations
                     b.HasIndex("AgentRefId");
 
                     b.ToTable("AgentTools");
+                });
+
+            modelBuilder.Entity("ChoiApp.Server.Models.AgentVoiceSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccentLocale")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("AgentRefId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GenderPreference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<double>("Pitch")
+                        .HasColumnType("float");
+
+                    b.Property<string>("ResponseTone")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<double>("SpeakingSpeed")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("VoiceEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VoiceId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentRefId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("AgentVoiceSettings");
                 });
 
             modelBuilder.Entity("ChoiApp.Server.Models.ApprovalDecision", b =>
@@ -831,6 +935,67 @@ namespace ChoiApp.Server.Migrations
                     b.ToTable("KnowledgeDocuments");
                 });
 
+            modelBuilder.Entity("ChoiApp.Server.Models.ModelConfiguration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContextLength")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EndpointUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxTokens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModelIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("ModelVersion")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<double>("Temperature")
+                        .HasColumnType("float");
+
+                    b.Property<double>("TopP")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ModelConfigurations");
+                });
+
             modelBuilder.Entity("ChoiApp.Server.Models.ModelExecutionLog", b =>
                 {
                     b.Property<long>("Id")
@@ -1229,6 +1394,56 @@ namespace ChoiApp.Server.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ChoiApp.Server.Models.UserAgentProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AgentRefId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BusinessKnowledge")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomInstructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("CustomResponsibilities")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PreferredModel")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentRefId");
+
+                    b.HasIndex("UserId", "AgentRefId")
+                        .IsUnique();
+
+                    b.ToTable("UserAgentProfiles");
+                });
+
             modelBuilder.Entity("ChoiApp.Server.Models.UserRole", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1245,6 +1460,99 @@ namespace ChoiApp.Server.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("UserRoles");
+                });
+
+            modelBuilder.Entity("ChoiApp.Server.Models.UserWorkflowAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssignedAgentRefId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomConfigJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ScheduleCron")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("TriggerType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WorkflowId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkflowId");
+
+                    b.HasIndex("UserId", "WorkflowId")
+                        .IsUnique();
+
+                    b.ToTable("UserWorkflowAssignments");
+                });
+
+            modelBuilder.Entity("ChoiApp.Server.Models.VoiceProviderConfiguration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DefaultLanguage")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ProviderType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("SttEndpoint")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("TtsEndpoint")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VoiceProviderConfigurations");
                 });
 
             modelBuilder.Entity("ChoiApp.Server.Models.VoiceSession", b =>
@@ -1536,6 +1844,25 @@ namespace ChoiApp.Server.Migrations
                     b.Navigation("Agent");
                 });
 
+            modelBuilder.Entity("ChoiApp.Server.Models.AgentMemory", b =>
+                {
+                    b.HasOne("ChoiApp.Server.Models.AIAgent", "Agent")
+                        .WithMany()
+                        .HasForeignKey("AgentRefId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChoiApp.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Agent");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ChoiApp.Server.Models.AgentModelConfiguration", b =>
                 {
                     b.HasOne("ChoiApp.Server.Models.AIAgent", "Agent")
@@ -1562,6 +1889,17 @@ namespace ChoiApp.Server.Migrations
                 {
                     b.HasOne("ChoiApp.Server.Models.AIAgent", "Agent")
                         .WithMany("AgentTools")
+                        .HasForeignKey("AgentRefId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Agent");
+                });
+
+            modelBuilder.Entity("ChoiApp.Server.Models.AgentVoiceSetting", b =>
+                {
+                    b.HasOne("ChoiApp.Server.Models.AIAgent", "Agent")
+                        .WithMany()
                         .HasForeignKey("AgentRefId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1781,6 +2119,25 @@ namespace ChoiApp.Server.Migrations
                     b.Navigation("Task");
                 });
 
+            modelBuilder.Entity("ChoiApp.Server.Models.UserAgentProfile", b =>
+                {
+                    b.HasOne("ChoiApp.Server.Models.AIAgent", "Agent")
+                        .WithMany()
+                        .HasForeignKey("AgentRefId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChoiApp.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Agent");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ChoiApp.Server.Models.UserRole", b =>
                 {
                     b.HasOne("ChoiApp.Server.Models.Role", "Role")
@@ -1798,6 +2155,25 @@ namespace ChoiApp.Server.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ChoiApp.Server.Models.UserWorkflowAssignment", b =>
+                {
+                    b.HasOne("ChoiApp.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChoiApp.Server.Models.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workflow");
                 });
 
             modelBuilder.Entity("ChoiApp.Server.Models.VoiceSession", b =>

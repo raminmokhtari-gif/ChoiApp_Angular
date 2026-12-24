@@ -492,3 +492,98 @@ public class Customer
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
+
+public class UserAgentProfile
+{
+    public int Id { get; set; }
+    public Guid UserId { get; set; }
+    public User? User { get; set; }
+    public int AgentRefId { get; set; }
+    public AIAgent? Agent { get; set; }
+    [MaxLength(120)] public string? CustomName { get; set; }
+    public string? CustomResponsibilities { get; set; }
+    public string? CustomInstructions { get; set; }
+    public string? BusinessKnowledge { get; set; }
+    [MaxLength(120)] public string? PreferredModel { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class AgentVoiceSetting
+{
+    public int Id { get; set; }
+    public int AgentRefId { get; set; }
+    public AIAgent? Agent { get; set; }
+    public Guid? UserId { get; set; }
+    [MaxLength(20)] public string GenderPreference { get; set; } = "Female";
+    [MaxLength(80)] public string VoiceId { get; set; } = "alloy";
+    [MaxLength(20)] public string Language { get; set; } = "en";
+    [MaxLength(30)] public string AccentLocale { get; set; } = "en-US";
+    public double SpeakingSpeed { get; set; } = 1.0;
+    public double Pitch { get; set; } = 1.0;
+    [MaxLength(40)] public string ResponseTone { get; set; } = "Professional";
+    public bool VoiceEnabled { get; set; } = true;
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class AgentMemory
+{
+    public long Id { get; set; }
+    public Guid UserId { get; set; }
+    public User? User { get; set; }
+    public int AgentRefId { get; set; }
+    public AIAgent? Agent { get; set; }
+    [MaxLength(120)] public string MemoryKey { get; set; } = "";
+    public string MemoryValue { get; set; } = "";
+    [MaxLength(60)] public string Category { get; set; } = "General";
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class ModelConfiguration
+{
+    public int Id { get; set; }
+    [MaxLength(100)] public string Name { get; set; } = "";
+    [MaxLength(60)] public string Provider { get; set; } = "Ollama";
+    [MaxLength(300)] public string EndpointUrl { get; set; } = "http://localhost:11434";
+    [MaxLength(120)] public string ModelIdentifier { get; set; } = "qwen3:4b";
+    [MaxLength(60)] public string? ModelVersion { get; set; }
+    public int ContextLength { get; set; } = 8192;
+    public double Temperature { get; set; } = 0.3;
+    public double TopP { get; set; } = 0.9;
+    public int MaxTokens { get; set; } = 1024;
+    public bool IsDefault { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class VoiceProviderConfiguration
+{
+    public int Id { get; set; }
+    [MaxLength(100)] public string Name { get; set; } = "";
+    [MaxLength(40)] public string ProviderType { get; set; } = "Browser";
+    [MaxLength(300)] public string? SttEndpoint { get; set; }
+    [MaxLength(300)] public string? TtsEndpoint { get; set; }
+    [MaxLength(20)] public string DefaultLanguage { get; set; } = "en-US";
+    public bool IsDefault { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class UserWorkflowAssignment
+{
+    public int Id { get; set; }
+    public Guid UserId { get; set; }
+    public User? User { get; set; }
+    public int WorkflowId { get; set; }
+    public Workflow? Workflow { get; set; }
+    public int? AssignedAgentRefId { get; set; }
+    [MaxLength(40)] public string TriggerType { get; set; } = "Manual";
+    [MaxLength(80)] public string? ScheduleCron { get; set; }
+    public string? CustomConfigJson { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime AssignedAt { get; set; }
+}

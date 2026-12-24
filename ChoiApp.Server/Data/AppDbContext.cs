@@ -43,6 +43,12 @@ public class AppDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<ErrorLog> ErrorLogs => Set<ErrorLog>();
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<UserAgentProfile> UserAgentProfiles => Set<UserAgentProfile>();
+    public DbSet<AgentVoiceSetting> AgentVoiceSettings => Set<AgentVoiceSetting>();
+    public DbSet<AgentMemory> AgentMemories => Set<AgentMemory>();
+    public DbSet<ModelConfiguration> ModelConfigurations => Set<ModelConfiguration>();
+    public DbSet<VoiceProviderConfiguration> VoiceProviderConfigurations => Set<VoiceProviderConfiguration>();
+    public DbSet<UserWorkflowAssignment> UserWorkflowAssignments => Set<UserWorkflowAssignment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -118,5 +124,20 @@ public class AppDbContext : DbContext
         b.Entity<AuditLog>().HasIndex(x => x.CreatedAt);
         b.Entity<ErrorLog>().HasIndex(x => x.CreatedAt);
         b.Entity<Customer>().HasIndex(x => x.Name);
+
+        b.Entity<UserAgentProfile>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<UserAgentProfile>().HasOne(x => x.Agent).WithMany().HasForeignKey(x => x.AgentRefId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<UserAgentProfile>().HasIndex(x => new { x.UserId, x.AgentRefId }).IsUnique();
+
+        b.Entity<AgentVoiceSetting>().HasOne(x => x.Agent).WithMany().HasForeignKey(x => x.AgentRefId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<AgentVoiceSetting>().HasIndex(x => new { x.AgentRefId, x.UserId }).IsUnique();
+
+        b.Entity<AgentMemory>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<AgentMemory>().HasOne(x => x.Agent).WithMany().HasForeignKey(x => x.AgentRefId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<AgentMemory>().HasIndex(x => new { x.UserId, x.AgentRefId, x.MemoryKey }).IsUnique();
+
+        b.Entity<UserWorkflowAssignment>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<UserWorkflowAssignment>().HasOne(x => x.Workflow).WithMany().HasForeignKey(x => x.WorkflowId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<UserWorkflowAssignment>().HasIndex(x => new { x.UserId, x.WorkflowId }).IsUnique();
     }
 }
