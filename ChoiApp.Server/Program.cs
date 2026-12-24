@@ -20,6 +20,8 @@ if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var portNum
 var conn = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not set.");
+// Normalize common typo where "User ID=" is entered without a space ("UserID=").
+conn = System.Text.RegularExpressions.Regex.Replace(conn, @"(?i)(^|;)\s*UserID\s*=", "$1User ID=");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn, sql =>
     sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null)));
 
