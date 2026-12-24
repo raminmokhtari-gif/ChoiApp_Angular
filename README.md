@@ -83,11 +83,11 @@ No credentials are stored in the repository. See `.env.example`.
 
 ## Railway deployment
 
-1. Push this repository to GitHub and create a Railway project from it. `railway.json` uses the `Dockerfile` builder and health check `/api/settings/health`.
+1. Push this repository to GitHub and create a Railway project from it. `railway.json` uses the `Dockerfile` builder and health check `/health`.
 2. Add a SQL Server database service with a persistent volume mounted at `/var/opt/mssql` (Railway does not offer managed SQL Server; attach a SQL Server image service with that volume, or use an external SQL Server). Use Railway private networking for the connection string (`Server=<sql-service>.railway.internal,1433;Database=Choi_AI_Operations;User Id=sa;Password=...;TrustServerCertificate=True;Encrypt=False`).
 3. Set the app service variables from `.env.example`: `ConnectionStrings__Default`, `Jwt__Key`, `CHOI_BOOTSTRAP_USER`, `CHOI_BOOTSTRAP_PASSWORD`, `Bootstrap__AllowDevDefault=false`, `Ai__Qwen__*`, `Voice__*`, `OAuth__*`. Never commit secrets. Set the Qwen URL to a separately hosted Qwen3 4B service (for example an Ollama container with `qwen3:4b` and a volume).
 4. Deploy. On startup the app runs EF Core migrations and seeds roles, permissions, agents, workflows and the owner user.
-5. Health check: `GET /api/settings/health` shows database, Qwen, STT and TTS configuration state.
+5. Liveness health check: `GET /health`. Detailed status: `GET /api/reports/health` (database, Qwen, STT and TTS).
 
 Alternative single-host deployment with Docker Compose (SQL Server + app, volume `mssql-data` at `/var/opt/mssql`):
 

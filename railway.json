@@ -6,7 +6,7 @@
   },
   "deploy": {
     "startCommand": "dotnet ChoiApp.Server.dll",
-    "healthcheckPath": "/api/settings/health",
+    "healthcheckPath": "/health",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 5

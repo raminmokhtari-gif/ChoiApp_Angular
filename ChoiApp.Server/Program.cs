@@ -9,6 +9,14 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Railway (and other PaaS) provide the listening port via the PORT environment variable.
+// Bind to 0.0.0.0 so the platform's router can reach the process.
+var portEnv = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var portNum))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{portNum}");
+}
+
 var conn = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default is not set.");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn));
@@ -118,14 +126,22 @@ app.Use(async (ctx, next) =>
     }
 });
 
-// Migrate and seed on startup.
-using (var scope = app.Services.CreateScope())
+// Migrate and seed on startup. A database outage must not terminate the process;
+// log the error and keep serving (degraded) so Railway does not restart-loop.
+try
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var boot = scope.ServiceProvider.GetRequiredService<BootstrapOptions>();
-    var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(db, boot, app.Configuration, log);
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var boot = scope.ServiceProvider.GetRequiredService<BootstrapOptions>();
+        var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(db, boot, app.Configuration, log);
+    }
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "Database migration/seed failed. App starts in degraded mode. Set ConnectionStrings:Default to a reachable SQL Server and redeploy.");
 }
 
 app.UseDefaultFiles();
@@ -135,6 +151,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("index.html");
+
+// Simple liveness endpoint for platform health checks (no external dependencies).
+app.MapGet("/health", () => Results.Ok(new { status = "ok", timeUtc = DateTime.UtcNow }));
 
 app.Run();
 
