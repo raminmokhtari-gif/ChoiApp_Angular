@@ -153,7 +153,7 @@ try
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var boot = scope.ServiceProvider.GetRequiredService<BootstrapOptions>();
         var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         await db.Database.MigrateAsync(cts.Token);
         await DbSeeder.SeedAsync(db, boot, app.Configuration, log);
     }
