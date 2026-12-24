@@ -176,6 +176,27 @@ app.MapFallbackToFile("index.html");
 // Simple liveness endpoint for platform health checks (no external dependencies).
 app.MapGet("/health", () => Results.Ok(new { status = "ok", timeUtc = DateTime.UtcNow }));
 
+// Safe database connectivity diagnostic (never exposes credentials or full connection string).
+app.MapGet("/health/db", async (IConfiguration cfg, AppDbContext db) =>
+{
+    var hasDefaultConn = !string.IsNullOrWhiteSpace(cfg.GetConnectionString("DefaultConnection"));
+    var hasDefault = !string.IsNullOrWhiteSpace(cfg.GetConnectionString("Default"));
+    var source = hasDefaultConn ? "DefaultConnection" : (hasDefault ? "Default" : "None");
+    try
+    {
+        var canConnect = await db.Database.CanConnectAsync();
+        if (!canConnect)
+            return Results.Ok(new { ok = false, source, error = "CanConnectAsync returned false." });
+        var roles = await db.Roles.CountAsync();
+        var users = await db.Users.CountAsync();
+        return Results.Ok(new { ok = true, source, roles, users });
+    }
+    catch (Exception ex)
+    {
+        return Results.Ok(new { ok = false, source, errorType = ex.GetType().Name, error = ex.Message, inner = ex.InnerException?.Message });
+    }
+});
+
 app.Run();
 
 public partial class Program { }
