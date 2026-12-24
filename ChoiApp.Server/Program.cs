@@ -17,8 +17,9 @@ if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var portNum
     builder.WebHost.UseUrls($"http://0.0.0.0:{portNum}");
 }
 
-var conn = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("ConnectionStrings:Default is not set.");
+var conn = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not set.");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(conn));
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -61,6 +62,16 @@ builder.Services.AddScoped<WorkflowEngine>();
 builder.Services.AddScoped<AssistantService>();
 builder.Services.AddScoped<ToolRegistryService>();
 
+builder.Services.AddCors(o => o.AddPolicy("ChoiCors", p =>
+    p.WithOrigins(
+        "https://choiappangular-production.up.railway.app",
+        "http://localhost:4200",
+        "https://localhost:4200",
+        "http://127.0.0.1:4200",
+        "https://127.0.0.1:4200")
+     .AllowAnyMethod()
+     .AllowAnyHeader()
+     .AllowCredentials()));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     o.TokenValidationParameters = new TokenValidationParameters
@@ -155,6 +166,7 @@ catch (Exception ex)
 app.UseDefaultFiles();
 app.UseStaticFiles();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
+app.UseCors("ChoiCors");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

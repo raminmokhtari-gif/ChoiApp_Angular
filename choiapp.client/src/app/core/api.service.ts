@@ -50,33 +50,41 @@ export class ApiService {
     return h;
   }
 
+  private resolveUrl(url: string): string {
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    if (typeof window !== 'undefined' && window.location.hostname === 'choiappangular-production.up.railway.app') {
+      return `https://choiappapi-production.up.railway.app${url.startsWith('/') ? '' : '/'}${url}`;
+    }
+    return url;
+  }
+
   async get<T>(url: string): Promise<T> {
-    const resp = await fetch(url, { headers: this.headers(false) });
+    const resp = await fetch(this.resolveUrl(url), { headers: this.headers(false) });
     return this.handle<T>(resp);
   }
 
   async post<T>(url: string, body?: unknown): Promise<T> {
-    const resp = await fetch(url, { method: 'POST', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
+    const resp = await fetch(this.resolveUrl(url), { method: 'POST', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
     return this.handle<T>(resp);
   }
 
   async put<T>(url: string, body?: unknown): Promise<T> {
-    const resp = await fetch(url, { method: 'PUT', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
+    const resp = await fetch(this.resolveUrl(url), { method: 'PUT', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
     return this.handle<T>(resp);
   }
 
   async del<T>(url: string): Promise<T> {
-    const resp = await fetch(url, { method: 'DELETE', headers: this.headers(false) });
+    const resp = await fetch(this.resolveUrl(url), { method: 'DELETE', headers: this.headers(false) });
     return this.handle<T>(resp);
   }
 
   async postForm<T>(url: string, form: FormData): Promise<T> {
-    const resp = await fetch(url, { method: 'POST', headers: this.headers(false), body: form });
+    const resp = await fetch(this.resolveUrl(url), { method: 'POST', headers: this.headers(false), body: form });
     return this.handle<T>(resp);
   }
 
   async postBlob(url: string, body: unknown): Promise<Blob> {
-    const resp = await fetch(url, { method: 'POST', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
+    const resp = await fetch(this.resolveUrl(url), { method: 'POST', headers: this.headers(true), body: JSON.stringify(body ?? {}) });
     if (!resp.ok) {
       let msg = `Request failed (${resp.status})`;
       try { const j = await resp.json(); msg = j.error || msg; } catch { /* ignore */ }
