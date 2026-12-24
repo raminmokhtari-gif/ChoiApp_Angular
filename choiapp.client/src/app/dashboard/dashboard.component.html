@@ -184,6 +184,10 @@
                     <button type="submit" class="send" aria-label="Send" [disabled]="sending()"><svg class="i sm"><use href="#i-send"/></svg></button>
                   </form>
                   <div class="voice-line">
+                    <button type="button" class="mini" (click)="toggleVoiceEnabled()">AI Voice: {{ voiceEnabled() ? 'Enabled' : 'Disabled' }}</button>
+                    @if (lastBotReply() && voice.ttsAvailable && voiceEnabled()) {
+                      <button type="button" class="mini" (click)="replayLastReply()">Replay</button>
+                    }
                     @if (voice.status() === 'recording') { <span class="voice-rec">● Recording… click the mic again to send</span> }
                     @if (voice.status() === 'transcribing') { <span>Transcribing speech…</span> }
                     @if (voice.status() === 'speaking') { <span>Speaking… <button type="button" class="mini" (click)="stopSpeaking()">Stop speaking</button></span> }

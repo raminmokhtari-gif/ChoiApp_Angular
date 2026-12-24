@@ -50,6 +50,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   chatAgent = signal('');
   conversationId = signal<string | null>(null);
   sending = signal(false);
+  voiceEnabled = signal(true);
+  lastBotReply = signal<{ text: string; agentId: string | null } | null>(null);
   sendElapsed = signal(0);
   private sendTimer: any = null;
 
@@ -462,7 +464,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.conversationId.set(res.conversationId);
       const aid = res.agentId || null;
       this.messages.update(m => [...m, { who: 'bot', text: res.reply, agentId: aid, agentName: this.agentName(aid) }]);
-      if (this.voice.ttsAvailable && this.can('voice.use')) {
+      this.lastBotReply.set({ text: res.reply, agentId: aid });
+      if (this.voiceEnabled() && this.voice.ttsAvailable && (this.can('voice.use') || this.can('voice.output'))) {
         this.voice.speak(res.reply, aid, aid || this.chatAgent() || null).catch(() => {});
       }
     } catch (e: any) {
@@ -474,7 +477,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   async toggleMic() {
-    if (!this.can('voice.use')) { this.pageError.set('Your role cannot use voice.'); return; }
+    if (!this.can('voice.use') && !this.can('voice.input')) { this.pageError.set('Your role does not have permission for voice input (voice.input / voice.use).'); return; }
+    if (!this.voiceEnabled()) { this.notify('AI Voice is disabled. Enable AI Voice to use the microphone.'); return; }
     const st = this.voice.status();
     if (st === 'recording') {
       this.pageError.set('');
@@ -496,7 +500,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.conversationId.set(res.conversationId);
           const aid = res.agentId || null;
           this.messages.update(m => [...m, { who: 'bot', text: res.reply, agentId: aid, agentName: this.agentName(aid) }]);
-          if (this.voice.ttsAvailable) await this.voice.speak(res.reply, aid, aid || this.chatAgent() || null).catch((e: any) => this.notify(e?.message || 'Speech output failed.'));
+          this.lastBotReply.set({ text: res.reply, agentId: aid });
+          if (this.voiceEnabled() && this.voice.ttsAvailable && (this.can('voice.use') || this.can('voice.output'))) await this.voice.speak(res.reply, aid, aid || this.chatAgent() || null).catch((e: any) => this.notify(e?.message || 'Speech output failed.'));
         }
       } catch (e: any) {
         this.fail(e);
@@ -514,6 +519,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   stopSpeaking() { this.voice.stopSpeaking(); this.notify('Stopped speaking.'); }
+
+  toggleVoiceEnabled() {
+    const next = !this.voiceEnabled();
+    this.voiceEnabled.set(next);
+    if (!next) this.voice.stopSpeaking();
+    this.notify(next ? 'AI Voice enabled.' : 'AI Voice disabled (text only).');
+  }
+
+  replayLastReply() {
+    const last = this.lastBotReply();
+    if (!last) return;
+    if (!this.can('voice.use') && !this.can('voice.output')) { this.pageError.set('Your role does not have permission for voice output (voice.output / voice.use).'); return; }
+    if (!this.voice.ttsAvailable) { this.notify('This browser does not support spoken replies.'); return; }
+    this.voice.speak(last.text, last.agentId, last.agentId || this.chatAgent() || null).catch((e: any) => this.notify(e?.message || 'Speech output failed.'));
+  }
 
   // ---------- knowledge ----------
   setNewKbName(e: Event) { this.newKbName.set((e.target as HTMLInputElement).value); }

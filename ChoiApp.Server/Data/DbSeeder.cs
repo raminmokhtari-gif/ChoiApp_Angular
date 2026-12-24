@@ -39,6 +39,8 @@ public static class DbSeeder
         ("settings.manage", "Manage settings", "Change system settings and users"),
         ("assistant.use", "Use assistant", "Ask the AI assistant"),
         ("voice.use", "Use voice", "Use speech input and spoken replies"),
+        ("voice.input", "Use voice input", "Use microphone speech-to-text input"),
+        ("voice.output", "Use voice output", "Use spoken text-to-speech replies"),
         ("knowledge.manage", "Manage knowledge", "Upload and remove knowledge documents"),
         ("audit.view", "View audit log", "Read audit and error logs")
     };
@@ -46,7 +48,7 @@ public static class DbSeeder
     private static readonly Dictionary<string, string[]> RolePermissions = new()
     {
         ["CEO"] = PermissionDefs.Select(p => p.Code).ToArray(),
-        ["CLIENT"] = new[] { "dashboard.view", "workflows.view", "agents.view", "customers.view", "operations.view", "reports.view", "settings.view", "approvals.decide", "assistant.use" }
+        ["CLIENT"] = new[] { "dashboard.view", "workflows.view", "agents.view", "customers.view", "operations.view", "reports.view", "settings.view", "approvals.decide", "assistant.use", "voice.use", "voice.input", "voice.output" }
     };
 
     public static string[] PermissionsFor(string roleCode) =>
