@@ -102,18 +102,21 @@ public static class DbSeeder
         }
         await db.SaveChangesAsync();
 
-        // Users
+        // Users (skip bootstrap owner in cloud if password is not configured, so agents/workflows still seed)
         var users = await db.Users.ToDictionaryAsync(u => u.Username);
         var ownerPwd = boot.OwnerPassword;
-        if (string.IsNullOrWhiteSpace(ownerPwd))
+        if (string.IsNullOrWhiteSpace(ownerPwd) && !boot.AllowDevDefault)
         {
-            if (!boot.AllowDevDefault) throw new InvalidOperationException("CHOI_BOOTSTRAP_PASSWORD is not set and Bootstrap:AllowDevDefault is false.");
-            ownerPwd = DevOwnerPassword;
+            log.LogWarning("CHOI_BOOTSTRAP_PASSWORD is not set and Bootstrap:AllowDevDefault is false; skipping bootstrap owner user creation.");
         }
-        if (!users.ContainsKey(boot.OwnerUsername))
-            await CreateUser(db, boot.OwnerUsername, boot.OwnerDisplayName, boot.OwnerEmail, ownerPwd, new[] { "CEO" }, "CEO", log);
-        else if (boot.AllowDevDefault && !PasswordHasher.Verify(ownerPwd, users[boot.OwnerUsername].PasswordHash, users[boot.OwnerUsername].PasswordSalt) && boot.OwnerPassword == "")
-            log.LogInformation("Owner user exists; existing password kept.");
+        else
+        {
+            if (string.IsNullOrWhiteSpace(ownerPwd)) ownerPwd = DevOwnerPassword;
+            if (!users.ContainsKey(boot.OwnerUsername))
+                await CreateUser(db, boot.OwnerUsername, boot.OwnerDisplayName, boot.OwnerEmail, ownerPwd, new[] { "CEO" }, "CEO", log);
+            else if (boot.AllowDevDefault && !PasswordHasher.Verify(ownerPwd, users[boot.OwnerUsername].PasswordHash, users[boot.OwnerUsername].PasswordSalt) && boot.OwnerPassword == "")
+                log.LogInformation("Owner user exists; existing password kept.");
+        }
 
         if (boot.AllowDevDefault)
         {
