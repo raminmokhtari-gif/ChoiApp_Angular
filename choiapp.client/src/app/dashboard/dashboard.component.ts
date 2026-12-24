@@ -2,12 +2,14 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, computed, in
 import { ApiService } from '../core/api.service';
 import { AuthService, AuthUser } from '../core/auth.service';
 import { VoiceService } from '../core/voice.service';
+import { EnableAiWizardComponent } from '../shared/enable-ai-wizard.component';
 
 type Page = 'dashboard' | 'workflows' | 'agents' | 'customers' | 'operations' | 'reports' | 'settings' | 'help';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
+  imports: [EnableAiWizardComponent],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -52,6 +54,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   sending = signal(false);
   voiceEnabled = signal(true);
   lastBotReply = signal<{ text: string; agentId: string | null } | null>(null);
+  enableAiOpen = signal(false);
+  localAiStatus = signal<{ connected: boolean; installed: boolean; activated: boolean }>({ connected: false, installed: false, activated: false });
   sendElapsed = signal(0);
   private sendTimer: any = null;
 

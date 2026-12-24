@@ -587,3 +587,36 @@ public class UserWorkflowAssignment
     public bool IsActive { get; set; } = true;
     public DateTime AssignedAt { get; set; }
 }
+
+public class LocalRuntimeDevice
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UserId { get; set; }
+    public User? User { get; set; }
+    [MaxLength(120)] public string DeviceName { get; set; } = "My PC";
+    [MaxLength(120)] public string TokenHash { get; set; } = "";
+    [MaxLength(120)] public string? OsInfo { get; set; }
+    [MaxLength(120)] public string DefaultModel { get; set; } = "qwen3:4b";
+    public bool OllamaReachable { get; set; }
+    public string? InstalledModelsJson { get; set; }
+    public bool IsRevoked { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? LastHeartbeatAt { get; set; }
+}
+
+public class LocalRuntimeTask
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UserId { get; set; }
+    public Guid? DeviceId { get; set; }
+    [MaxLength(80)] public string TaskType { get; set; } = "qwen.chat";
+    [MaxLength(120)] public string Model { get; set; } = "qwen3:4b";
+    public string RequestJson { get; set; } = "";
+    public string? ResponseJson { get; set; }
+    [MaxLength(30)] public string Status { get; set; } = "Queued";
+    public string? ErrorMessage { get; set; }
+    public long DurationMs { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ClaimedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+}

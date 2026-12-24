@@ -49,6 +49,8 @@ public class AppDbContext : DbContext
     public DbSet<ModelConfiguration> ModelConfigurations => Set<ModelConfiguration>();
     public DbSet<VoiceProviderConfiguration> VoiceProviderConfigurations => Set<VoiceProviderConfiguration>();
     public DbSet<UserWorkflowAssignment> UserWorkflowAssignments => Set<UserWorkflowAssignment>();
+    public DbSet<LocalRuntimeDevice> LocalRuntimeDevices => Set<LocalRuntimeDevice>();
+    public DbSet<LocalRuntimeTask> LocalRuntimeTasks => Set<LocalRuntimeTask>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -139,5 +141,9 @@ public class AppDbContext : DbContext
         b.Entity<UserWorkflowAssignment>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<UserWorkflowAssignment>().HasOne(x => x.Workflow).WithMany().HasForeignKey(x => x.WorkflowId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<UserWorkflowAssignment>().HasIndex(x => new { x.UserId, x.WorkflowId }).IsUnique();
+
+        b.Entity<LocalRuntimeDevice>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<LocalRuntimeDevice>().HasIndex(x => x.TokenHash).IsUnique();
+        b.Entity<LocalRuntimeTask>().HasIndex(x => new { x.UserId, x.Status, x.CreatedAt });
     }
 }

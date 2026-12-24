@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using ChoiApp.Server.Data;
 using ChoiApp.Server.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChoiApp.Server.Services;
 
@@ -111,21 +112,65 @@ public class QwenClient
 
         try
         {
-            var client = _factory.CreateClient("qwen");
-            client.Timeout = TimeSpan.FromSeconds(Math.Max(10, timeoutSeconds));
-            using var httpReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/chat");
-            httpReq.Content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-            if (!string.IsNullOrWhiteSpace(_opt.ApiKey))
-                httpReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _opt.ApiKey);
+            string body;
+            var cutoff = DateTime.UtcNow.AddSeconds(-45);
+            var onlineRuntime = req.UserId.HasValue && await _db.LocalRuntimeDevices
+                .AnyAsync(d => d.UserId == req.UserId.Value && !d.IsRevoked && d.OllamaReachable && d.LastHeartbeatAt >= cutoff, ct);
 
-            using var resp = await client.SendAsync(httpReq, ct);
-            var body = await resp.Content.ReadAsStringAsync(ct);
-            sw.Stop();
-            if (!resp.IsSuccessStatusCode)
+            if (onlineRuntime)
             {
-                var msg = $"Qwen service returned {(int)resp.StatusCode}: {Truncate(body, 400)}";
-                await LogAsync(req, model, requestJson, body, "Failed", msg, sw.ElapsedMilliseconds, ct);
-                throw new QwenUnavailableException(msg);
+                var rtTask = new LocalRuntimeTask
+                {
+                    UserId = req.UserId!.Value,
+                    TaskType = "qwen.chat",
+                    Model = model,
+                    RequestJson = requestJson,
+                    Status = "Queued",
+                    CreatedAt = DateTime.UtcNow
+                };
+                _db.LocalRuntimeTasks.Add(rtTask);
+                await _db.SaveChangesAsync(ct);
+
+                var deadline = DateTime.UtcNow.AddSeconds(Math.Min(Math.Max(15, timeoutSeconds), 300));
+                while (DateTime.UtcNow < deadline)
+                {
+                    await Task.Delay(500, ct);
+                    await _db.Entry(rtTask).ReloadAsync(ct);
+                    if (rtTask.Status == "Success" && !string.IsNullOrWhiteSpace(rtTask.ResponseJson)) break;
+                    if (rtTask.Status == "Failed")
+                    {
+                        var err = rtTask.ErrorMessage ?? "Local runtime execution failed.";
+                        await LogAsync(req, model, requestJson, null, "Failed", err, sw.ElapsedMilliseconds, ct);
+                        throw new QwenUnavailableException(err);
+                    }
+                }
+                if (rtTask.Status != "Success" || string.IsNullOrWhiteSpace(rtTask.ResponseJson))
+                {
+                    var timeoutMsg = "Choi Local AI Runtime did not respond in time. Ensure choi-runtime.mjs and Ollama are running.";
+                    await LogAsync(req, model, requestJson, null, "Failed", timeoutMsg, sw.ElapsedMilliseconds, ct);
+                    throw new QwenUnavailableException(timeoutMsg);
+                }
+                body = rtTask.ResponseJson;
+                sw.Stop();
+            }
+            else
+            {
+                var client = _factory.CreateClient("qwen");
+                client.Timeout = TimeSpan.FromSeconds(Math.Max(10, timeoutSeconds));
+                using var httpReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/chat");
+                httpReq.Content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+                if (!string.IsNullOrWhiteSpace(_opt.ApiKey))
+                    httpReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _opt.ApiKey);
+
+                using var resp = await client.SendAsync(httpReq, ct);
+                body = await resp.Content.ReadAsStringAsync(ct);
+                sw.Stop();
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var msg = $"Qwen service returned {(int)resp.StatusCode}: {Truncate(body, 400)}";
+                    await LogAsync(req, model, requestJson, body, "Failed", msg, sw.ElapsedMilliseconds, ct);
+                    throw new QwenUnavailableException(msg);
+                }
             }
 
             using var doc = JsonDocument.Parse(body);

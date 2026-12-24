@@ -144,6 +144,7 @@
                 <div class="as-top">
                   <div class="as-head"><svg class="i sm"><use href="#i-bot"/></svg> AI Assistant
                     <span class="on">{{ sending() ? 'Thinking… ' + sendElapsed() + 's' : 'Ready' }}</span>
+                    <button type="button" class="mini" style="margin-left:auto" (click)="enableAiOpen.set(true)">{{ localAiStatus().activated ? 'AI Enabled' : 'Enable AI' }}</button>
                   </div>
                   <div class="as-hero">
                     <div class="as-ava">AI</div>
@@ -323,6 +324,7 @@
         <div class="page">
           <div class="page-head">
             <div><h1>AI Agents</h1><p>15 agents on one shared Qwen3 4B model. Agent work is advisory only.</p></div>
+            <button type="button" class="btn primary" (click)="enableAiOpen.set(true)">{{ localAiStatus().activated ? 'AI Enabled' : 'Enable AI' }}</button>
           </div>
 
           @if (agentDetail(); as a) {
@@ -767,12 +769,19 @@
                 </div>
               </div>
               <div class="card">
-                <div class="card-head"><h3><svg class="i"><use href="#i-shield"/></svg> System status</h3></div>
+                <div class="card-head">
+                  <h3><svg class="i"><use href="#i-shield"/></svg> System status</h3>
+                  <button type="button" class="mini" (click)="enableAiOpen.set(true)">{{ localAiStatus().activated ? 'AI Enabled' : 'Enable AI' }}</button>
+                </div>
                 <dl class="kv">
                   <dt>Database</dt><dd>{{ s.system.database }}</dd>
-                  <dt>AI model</dt><dd><span class="pg-tag" [class.off]="!s.system.qwen.configured">{{ s.system.qwen.configured ? 'Configured' : 'Not configured' }}</span> {{ s.system.qwen.model }}</dd>
-                  <dt>Server speech input (STT)</dt><dd><span class="pg-tag" [class.off]="!s.system.voice.sttConfigured">{{ s.system.voice.sttConfigured ? 'Configured' : 'Not configured' }}</span> {{ s.system.voice.sttConfigured ? '' : '(browser speech is used)' }}</dd>
-                  <dt>Server speech output (TTS)</dt><dd><span class="pg-tag" [class.off]="!s.system.voice.ttsConfigured">{{ s.system.voice.ttsConfigured ? 'Configured' : 'Not configured' }}</span> {{ s.system.voice.ttsConfigured ? '' : '(browser speech is used)' }}</dd>
+                  <dt>AI Provider</dt><dd>Ollama</dd>
+                  <dt>Model</dt><dd>{{ s.system.qwen.model || 'qwen3:4b' }} (Qwen3 4B)</dd>
+                  <dt>Model Status</dt><dd><span class="pg-tag" [class.off]="!localAiStatus().installed">{{ localAiStatus().installed ? 'Installed' : 'Not Installed' }}</span></dd>
+                  <dt>Runtime Status</dt><dd><span class="pg-tag" [class.off]="!localAiStatus().connected">{{ localAiStatus().connected ? 'Connected' : 'Disconnected' }}</span></dd>
+                  <dt>Device Status</dt><dd><span class="pg-tag" [class.off]="!localAiStatus().connected">{{ localAiStatus().connected ? 'Online' : 'Offline' }}</span></dd>
+                  <dt>Voice Input</dt><dd><span class="pg-tag" [class.off]="!voice.sttAvailable || !(can('voice.use') || can('voice.input'))">{{ voice.sttAvailable && (can('voice.use') || can('voice.input')) ? 'Enabled' : 'Disabled' }}</span> ({{ voice.usesBrowserStt() ? 'browser' : (s.system.voice.sttConfigured ? 'server' : 'unavailable') }})</dd>
+                  <dt>Voice Output</dt><dd><span class="pg-tag" [class.off]="!voice.ttsAvailable || !(can('voice.use') || can('voice.output'))">{{ voice.ttsAvailable && (can('voice.use') || can('voice.output')) ? 'Enabled' : 'Disabled' }}</span> ({{ s.system.voice.ttsConfigured ? 'server' : (voice.ttsAvailable ? 'browser' : 'unavailable') }})</dd>
                   <dt>Workflows / Agents / Users</dt><dd>{{ s.system.workflows }} / {{ s.system.agents }} / {{ s.system.users }}</dd>
                 </dl>
                 <h4 class="sub-h">Change password</h4>
@@ -887,4 +896,11 @@
   </div>
 
   @if (toast()) { <div class="toast on" role="status" aria-live="polite">{{ toast() }}</div> }
+  @if (enableAiOpen()) {
+    <app-enable-ai-wizard
+      [voiceInputOk]="voice.sttAvailable && (can('voice.use') || can('voice.input'))"
+      [voiceOutputOk]="voice.ttsAvailable && (can('voice.use') || can('voice.output'))"
+      (close)="enableAiOpen.set(false)"
+      (statusChanged)="localAiStatus.set($event)" />
+  }
 </div>
