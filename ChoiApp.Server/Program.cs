@@ -64,6 +64,7 @@ builder.Services.AddScoped<VoiceService>();
 builder.Services.AddScoped<WorkflowEngine>();
 builder.Services.AddScoped<AssistantService>();
 builder.Services.AddScoped<ToolRegistryService>();
+builder.Services.AddHostedService<BackgroundAutomationService>();
 
 builder.Services.AddCors(o => o.AddPolicy("ChoiCors", p =>
     p.WithOrigins(

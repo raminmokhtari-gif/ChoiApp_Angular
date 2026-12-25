@@ -48,7 +48,7 @@ public static class DbSeeder
     private static readonly Dictionary<string, string[]> RolePermissions = new()
     {
         ["CEO"] = PermissionDefs.Select(p => p.Code).ToArray(),
-        ["CLIENT"] = new[] { "dashboard.view", "workflows.view", "agents.view", "customers.view", "operations.view", "reports.view", "settings.view", "approvals.decide", "assistant.use", "voice.use", "voice.input", "voice.output" }
+        ["CLIENT"] = new[] { "dashboard.view", "workflows.view", "workflows.run", "agents.view", "customers.view", "customers.manage", "operations.view", "reports.view", "settings.view", "approvals.decide", "assistant.use", "voice.use", "voice.input", "voice.output" }
     };
 
     public static string[] PermissionsFor(string roleCode) =>

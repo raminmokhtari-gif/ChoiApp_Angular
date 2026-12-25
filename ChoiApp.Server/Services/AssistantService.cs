@@ -11,10 +11,11 @@ public class AssistantService
     private readonly AppDbContext _db;
     private readonly QwenClient _qwen;
     private readonly AuditService _audit;
+    private readonly ToolRegistryService _tools;
 
-    public AssistantService(AppDbContext db, QwenClient qwen, AuditService audit)
+    public AssistantService(AppDbContext db, QwenClient qwen, AuditService audit, ToolRegistryService tools)
     {
-        _db = db; _qwen = qwen; _audit = audit;
+        _db = db; _qwen = qwen; _audit = audit; _tools = tools;
     }
 
     public async Task<(Conversation Conversation, ConversationMessage UserMessage, ConversationMessage AssistantMessage, QwenResult Result)> ChatAsync(
@@ -53,6 +54,7 @@ public class AssistantService
         await _db.SaveChangesAsync(ct);
 
         var context = await BuildContextAsync(roles, permSet, ct);
+        context += await _tools.ExecuteAuthorizedContextToolsAsync(userId, message, ct);
         var systemPrompt = agent?.SystemInstructions ?? "You are the Choi AI Business Operations assistant.";
         systemPrompt += "\n\nYou answer questions about this business using only the live system context supplied below. " +
                         "If the data does not contain the answer, say what is missing. Never invent numbers, approvals or customers. " +
