@@ -155,6 +155,18 @@ public class QwenClient
             }
             else
             {
+                var isCloud = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("RAILWAY_ENVIRONMENT"))
+                    || string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Production", StringComparison.OrdinalIgnoreCase);
+                var isLocalhostUrl = baseUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase)
+                    || baseUrl.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase);
+                if (isCloud && isLocalhostUrl)
+                {
+                    sw.Stop();
+                    var offlineMsg = "Your Choi Local AI Agent is offline. Click 'Enable AI' to connect your PC's Ollama & Qwen3:4b runtime.";
+                    await LogAsync(req, model, requestJson, null, "Failed", offlineMsg, sw.ElapsedMilliseconds, ct);
+                    throw new QwenUnavailableException(offlineMsg);
+                }
+
                 var client = _factory.CreateClient("qwen");
                 client.Timeout = TimeSpan.FromSeconds(Math.Max(10, timeoutSeconds));
                 using var httpReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/chat");

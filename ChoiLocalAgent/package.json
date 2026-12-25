@@ -1,0 +1,14 @@
+{
+  "name": "choi-local-ai-agent",
+  "version": "1.0.0",
+  "description": "Choi Local AI Agent - Secure desktop bridge between local Ollama (Qwen3:4b) and Choi AI Business Operations",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

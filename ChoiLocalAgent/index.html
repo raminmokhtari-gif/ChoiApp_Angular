@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Choi Local AI Agent</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; padding: 18px; background: #071631; color: #e8f2ff; }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    p { margin: 0 0 14px; font-size: 12.5px; color: #9ec5ef; }
+    .card { background: rgba(13, 32, 68, 0.85); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-size: 13px; }
+    .row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .row:last-child { border-bottom: 0; }
+    .ok { color: #4ade80; font-weight: 600; }
+    .bad { color: #f87171; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+    button.ghost { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+    button.danger { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <h2>Choi Local AI Agent</h2>
+  <p>Securely bridges your local Ollama (Qwen3:4b) to Choi AI Business Operations.</p>
+  <div class="card" id="status-card">Loading system &amp; Ollama status...</div>
+  <div class="actions">
+    <button onclick="refresh()">Refresh</button>
+    <button class="ghost" onclick="ipcRenderer.invoke('start-ollama').then(refresh)">Start Ollama</button>
+    <button class="ghost" onclick="ipcRenderer.invoke('pull-qwen').then(refresh)">Download Qwen3:4b</button>
+    <button class="ghost" onclick="ipcRenderer.invoke('open-ollama-download')">Install Ollama</button>
+    <button class="danger" onclick="ipcRenderer.invoke('disconnect').then(refresh)">Disconnect</button>
+  </div>
+  <script>
+    const { ipcRenderer } = require('electron');
+    async function refresh() {
+      const s = await ipcRenderer.invoke('get-status');
+      document.getElementById('status-card').innerHTML = `
+        <div class="row"><span>Operating System</span><b>${s.specs.os}</b></div>
+        <div class="row"><span>Hardware</span><b>${s.specs.cores} cores · ${s.specs.totalRamGb} GB RAM</b></div>
+        <div class="row"><span>Ollama Installed</span><span class="${s.ollamaInstalled ? 'ok' : 'bad'}">${s.ollamaInstalled ? 'Yes' : 'No'}</span></div>
+        <div class="row"><span>Ollama Service (127.0.0.1:11434)</span><span class="${s.ollamaRunning ? 'ok' : 'bad'}">${s.ollamaRunning ? 'Running' : 'Stopped'}</span></div>
+        <div class="row"><span>Model (qwen3:4b)</span><span class="${s.qwenInstalled ? 'ok' : 'bad'}">${s.qwenInstalled ? 'Installed' : (s.pulling ? 'Downloading...' : 'Not Installed')}</span></div>
+        <div class="row"><span>Choi Cloud Pairing</span><span class="${s.cloudConnected ? 'ok' : 'bad'}">${s.cloudConnected ? 'Connected' : (s.paired ? 'Reconnecting...' : 'Not Paired')}</span></div>
+        ${s.lastError ? `<div class="row"><span>Last Error</span><span class="bad">${s.lastError}</span></div>` : ''}
+      `;
+    }
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>

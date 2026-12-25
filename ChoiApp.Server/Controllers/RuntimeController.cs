@@ -183,4 +183,21 @@ public class RuntimeController : ControllerBase
 
         return Ok(new { ok = true });
     }
+
+    [HttpPost("test-automation")]
+    [Authorize]
+    public async Task<IActionResult> TestAutomation([FromServices] ToolRegistryService tools, CancellationToken ct)
+    {
+        var uid = CurrentUserId();
+        if (uid == null) return Unauthorized();
+
+        var summary = await tools.ExecuteAuthorizedContextToolsAsync(uid.Value, "customer report status", ct);
+        await _audit.WriteAsync(uid, "runtime.test_automation", "ToolRegistry", "all", new { hasResult = !string.IsNullOrWhiteSpace(summary) });
+        return Ok(new
+        {
+            ok = true,
+            toolsAvailable = tools.GetAvailableTools().Count,
+            result = string.IsNullOrWhiteSpace(summary) ? "Authorized tools verified (no matching data)." : summary.Trim()
+        });
+    }
 }
